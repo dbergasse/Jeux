@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le jury a parlé</title>
+<meta name="claude:search" content="Jeu d'ambiance en famille à jouer sur un seul téléphone qu'on se passe. Chaque joueur désigne en secret quelqu'un pour 5 questions du type « Qui est le plus susceptible de… » ou « Qui choisirais-tu pour… », puis le verdict de chaque question est révélé, avec la possibilité de voir qui a voté quoi. Points pour ceux qui votent comme la majorité et récapitulatif final. Esprit de jeu télévisé, jaune vif, pions-visages colorés et marteau de juge.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd23f,#17130e);--ink:light-dark(#1d1a16,#fff2d0);--card:light-dark(#fffaf0,#262019);--line:light-dark(#1d1a16,#fff2d0);--acc:light-dark(#2541ff,#8592ff);--hot:#ff4f3a;--soft:light-dark(#f3e6c0,#3a3127);--mute:light-dark(#5a5142,#c9bb98)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Lilita One",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0 0 .4em}
+.band{padding-block:clamp(20px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin-inline:auto}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.card{background:var(--card);border:3px solid var(--line);border-radius:18px;box-shadow:5px 5px 0 var(--line);padding:18px}
+.big{display:block;width:100%;min-height:58px;border:3px solid var(--line);border-radius:16px;background:var(--hot);color:#fff;font:22px "Lilita One",Impact,sans-serif;box-shadow:5px 5px 0 var(--line);margin-top:18px}
+.big:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--line)}
+.big:disabled{background:var(--soft);color:var(--mute);cursor:not-allowed}
+.ghostbtn{min-height:44px;padding:0 14px;border:2px solid var(--line);border-radius:12px;background:transparent;font-weight:800}
+.ghostbtn:disabled{opacity:.35}
+.hint{color:var(--mute);font-size:14px;margin:.4em 0 0}
+.screen{animation:pop .25s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+.hero h1{font-size:clamp(48px,9vw,88px);margin:0}
+.hero p{font-size:18px;max-width:34em;margin:.6em 0 0;font-weight:700}
+.art svg{width:100%;height:auto;display:block}
+@media(max-width:640px){.hero .wrap{grid-template-columns:1fr}.art{max-width:340px;margin:-8px auto 0;order:-1}}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:22px}
+.setup h2{font-size:30px}
+#addf{display:flex;gap:8px}
+#pname{flex:1;font:16px Nunito,sans-serif;min-height:48px;border:3px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);color:var(--ink)}
+#addf button{min-height:48px;border:3px solid var(--line);border-radius:12px;background:var(--acc);color:#fff;font-weight:800;padding:0 16px}
+.plist{list-style:none;padding:0;margin:14px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+.plist li{display:flex;align-items:center;gap:6px;padding:4px;border:2px solid var(--line);border-radius:40px;background:var(--bg);font-weight:800}
+.plist li button{width:34px;height:34px;border:0;border-radius:50%;background:transparent;font-size:20px;line-height:1}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0}
+.opt small{display:block;color:var(--mute);font-size:13px;line-height:1.3}
+.sw{appearance:none;width:52px;height:30px;border-radius:30px;border:2px solid var(--line);background:var(--soft);position:relative;cursor:pointer;flex:none;margin:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--line);transition:left .15s}
+.sw:checked{background:var(--acc)}.sw:checked::after{left:25px;background:#fff}
+details{margin-top:6px}summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+textarea{width:100%;min-height:110px;font:16px Nunito,sans-serif;border:3px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);color:var(--ink)}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin-top:10px}
+.how div{border-top:5px solid var(--line);padding-top:8px}
+.how h3{font-size:22px;margin:0 0 .2em}
+.how p{margin:0;font-size:15px}
+</style>
+<main id="app"></main>
+
+<style>
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px max(5vw,16px);border-bottom:3px solid var(--line);background:var(--card);font-weight:800;position:sticky;top:0;z-index:2}
+.play .wrap{max-width:760px}
+.kick{font-weight:800;color:var(--mute);margin:0 0 6px}
+.q{font-size:clamp(28px,6vw,44px);margin:0 0 20px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px}
+.pbtn{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;border:3px solid var(--line);border-radius:16px;background:var(--card);box-shadow:4px 4px 0 var(--line);font-weight:800}
+.pbtn span{overflow-wrap:anywhere;text-align:center;line-height:1.2}
+.pbtn.on{background:var(--acc);color:#fff}
+.pbtn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--line)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:20px;flex-wrap:wrap}
+.dots{display:flex;gap:6px}.dots i{width:12px;height:12px;border-radius:50%;border:2px solid var(--line)}.dots i.f{background:var(--line)}
+.pass{text-align:center}
+.pass .wrap{max-width:520px}
+.pass h2{font-size:clamp(40px,9vw,64px);margin:4px 0}
+.pass p{margin:0;font-weight:700}
+.bav{display:inline-block;margin:10px 0 6px}
+.bav svg{filter:drop-shadow(6px 6px 0 var(--line))}
+.who{display:inline-flex;align-items:center;gap:6px;font-weight:800;vertical-align:middle}
+.av{flex:none;display:block}
+.verdict{font-size:clamp(26px,5vw,38px);display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 14px}
+.bars{display:grid;gap:10px}
+.br{display:grid;grid-template-columns:minmax(0,8.5em) minmax(0,1fr) 2em;align-items:center;gap:8px;font-weight:800}
+.br .t{height:28px;border:2px solid var(--line);border-radius:8px;background:var(--card);overflow:hidden}
+.br .t i{display:block;height:100%;background:var(--acc)}
+.br.top .t i{background:var(--hot)}
+.voters{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:4px 10px;font-size:14px;color:var(--mute)}
+.voters:empty{display:none}
+.toggle{margin-top:16px;width:100%}
+</style>
+
+<style>
+.sc{display:grid;gap:10px}
+.sr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:12px;border:3px solid var(--line);border-radius:14px;background:var(--card);align-items:center}
+.sr small{grid-column:1/-1;color:var(--mute);font-weight:700}
+.sr .tot{font:28px "Lilita One",sans-serif}
+.podium{display:flex;justify-content:center;align-items:flex-end;gap:10px;margin:10px 0 24px}
+.pod{display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:800;width:min(30%,150px);text-align:center}
+.pod div{width:100%;border:3px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;display:grid;place-items:center;font:34px "Lilita One",sans-serif;color:#fff}
+.awards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.awards .card h3{font-size:22px}
+.hl{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.hl li{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:var(--card);border:2px solid var(--line)}
+.hl li span{font-size:15px;flex:1 1 220px}
+</style>
+
+<script>
+{
+const KEY='jury-v2',NQ=5;
+const COLORS=['#ff4f3a','#2541ff','#12a150','#ff9f1c','#e0368a','#00a3c4','#8a4dff','#8b5a3c','#c7b800','#ff7eb6'];
+const K='#1d1a16';
+const EYES=[
+ `<circle cx="14" cy="17" r="2.6" fill="${K}"/><circle cx="26" cy="17" r="2.6" fill="${K}"/>`,
+ `<circle cx="14" cy="17" r="4.6" fill="#fff"/><circle cx="26" cy="17" r="4.6" fill="#fff"/><circle cx="15.3" cy="18" r="2" fill="${K}"/><circle cx="27.3" cy="18" r="2" fill="${K}"/>`,
+ `<path d="M10 17q4 3 8 0M22 17q4 3 8 0" stroke="${K}" stroke-width="2.3" fill="none" stroke-linecap="round"/>`,
+ `<circle cx="14" cy="17" r="4.6" fill="#fff" stroke="${K}" stroke-width="2"/><circle cx="26" cy="17" r="4.6" fill="#fff" stroke="${K}" stroke-width="2"/><path d="M18.6 17h2.8" stroke="${K}" stroke-width="2"/><circle cx="14" cy="17.5" r="1.7" fill="${K}"/><circle cx="26" cy="17.5" r="1.7" fill="${K}"/>`];
+const MOUTH=[
+ `<path d="M14 25q6 5 12 0" stroke="${K}" stroke-width="2.3" fill="none" stroke-linecap="round"/>`,
+ `<ellipse cx="20" cy="27" rx="3" ry="3.4" fill="${K}"/>`,
+ `<path d="M13 24.5h14q-1.5 6.5-7 6.5t-7-6.5z" fill="${K}"/>`];
+const av=(i,s=44)=>`<svg class="av" width="${s}" height="${s}" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="${COLORS[i%10]}" stroke="var(--line)" stroke-width="2.5"/><path d="M9 12a13 13 0 0 1 9-6" stroke="#fff" stroke-opacity=".55" stroke-width="2.5" fill="none" stroke-linecap="round"/>${EYES[i%4]}${MOUTH[i%3]}</svg>`;
+const face=(x,y,i,r)=>`<g transform="translate(${x-r} ${y-r}) scale(${r/20})"><circle cx="20" cy="20" r="18" fill="${COLORS[i]}" stroke="${K}" stroke-width="3"/>${EYES[i%4]}${MOUTH[i%3]}</g>`;
+const ART=`<svg viewBox="0 0 340 230" role="img" aria-label="Un marteau de juge qui frappe, entouré de petits visages qui attendent le verdict">
+<g fill="#ff4f3a"><path transform="translate(300 34) scale(1.2)" d="M0-12L3-3 12 0 3 3 0 12-3 3-12 0-3-3Z"/><path transform="translate(36 40) scale(.8)" d="M0-12L3-3 12 0 3 3 0 12-3 3-12 0-3-3Z"/></g>
+<path d="M150 66l-14-16M178 58l2-22M200 72l18-12" stroke="${K}" stroke-width="5" stroke-linecap="round"/>
+<rect x="104" y="156" width="132" height="26" rx="8" fill="${K}" transform="translate(7 7)"/>
+<rect x="104" y="156" width="132" height="26" rx="8" fill="#8b5a3c" stroke="${K}" stroke-width="5"/>
+<path d="M114 164h70" stroke="#c48a5e" stroke-width="5" stroke-linecap="round"/>
+<g transform="rotate(-28 170 120)">
+<rect x="168" y="112" width="120" height="16" rx="8" fill="#8b5a3c" stroke="${K}" stroke-width="5"/>
+<rect x="128" y="74" width="54" height="92" rx="14" fill="${K}" transform="translate(7 7)"/>
+<rect x="128" y="74" width="54" height="92" rx="14" fill="#2541ff" stroke="${K}" stroke-width="5"/>
+<rect x="122" y="84" width="66" height="14" rx="6" fill="#ffd23f" stroke="${K}" stroke-width="4"/>
+<rect x="122" y="142" width="66" height="14" rx="6" fill="#ffd23f" stroke="${K}" stroke-width="4"/>
+<path d="M140 106v28" stroke="#8592ff" stroke-width="6" stroke-linecap="round"/>
+</g>
+${face(42,170,4,24)}${face(80,206,2,18)}${face(296,168,5,24)}${face(262,208,3,18)}
+</svg>`;
+
+const BASE=[
+"Qui est le plus susceptible de rater son avion à cause du duty free ?","Qui est le plus susceptible d'appeler un service client juste pour râler ?","Qui est le plus susceptible de partir vivre dans une cabane au fond des bois ?","Qui est le plus susceptible de gagner à Questions pour un champion ?","Qui est le plus susceptible de se lever à 5 h du matin par plaisir ?","Qui est le plus susceptible d'oublier où il ou elle s'est garé·e ?","Qui est le plus susceptible de transformer un repas de famille en grand débat ?","Qui est le plus susceptible d'envoyer un message vocal de 4 minutes ?","Qui est le plus susceptible de faire un discours beaucoup trop long ?","Qui est le plus susceptible de devenir maire du village ?","Qui est le plus susceptible de porter des chaussettes avec des sandales ?","Qui est le plus susceptible de se perdre chez IKEA ?","Qui est le plus susceptible de collectionner quelque chose de bizarre ?","Qui est le plus susceptible de commander le plat le plus cher du menu ?","Qui est le plus susceptible de faire une blague que personne ne comprend ?","Qui est le plus susceptible de devenir champion·ne de pétanque ?","Qui est le plus susceptible de réserver ses vacances un an à l'avance ?","Qui est le plus susceptible de partir en vacances sans rien réserver ?","Qui est le plus susceptible d'avoir 300 onglets ouverts sur son téléphone ?","Qui est le plus susceptible de discuter une heure avec un inconnu dans le train ?","Qui est le plus susceptible de rentrer du marché avec 5 kilos de fromage ?","Qui est le plus susceptible de tomber dans la piscine tout habillé·e ?","Qui est le plus susceptible de devenir une star d'internet par accident ?","Qui est le plus susceptible de refaire toute sa déco sur un coup de tête ?","Qui est le plus susceptible de connaître tous les potins du quartier ?","Qui est le plus susceptible de s'endormir en premier ce soir ?","Qui est le plus susceptible de faire la queue deux heures pour une nouveauté ?","Qui est le plus susceptible de rire au mauvais moment ?",
+"Qui choisirais-tu pour rester coincé·e 3 heures avec toi dans un ascenseur ?","Qui choisirais-tu pour présenter le journal de 20 h ?","Qui choisirais-tu pour élever un dragon ?","Qui choisirais-tu pour te représenter à un jeu télévisé ?","Qui choisirais-tu comme cerveau d'un casse… dans un film ?","Qui choisirais-tu dans ton équipe pour une bataille de boules de neige ?","Qui choisirais-tu pour faire le tour du monde en voilier ?","Qui choisirais-tu pour garder ta maison pendant un mois ?","Qui choisirais-tu pour inventer un nouveau dessert ?","Qui choisirais-tu pour négocier avec des extraterrestres ?","Qui choisirais-tu pour t'apprendre à conduire ?","Qui choisirais-tu pour gérer une crise à 3 h du matin ?","Qui choisirais-tu comme témoin de mariage ?","Qui choisirais-tu pour ouvrir un restaurant avec toi ?","Qui choisirais-tu pour jouer ton rôle dans le film de ta vie ?","Qui choisirais-tu pour gagner Koh-Lanta ?","Qui choisirais-tu pour te lire une histoire du soir ?","Qui choisirais-tu pour un karaoké en duo ?"];
+const SPICY=[
+"Qui est le plus susceptible de faire passer un plat acheté pour du fait maison ?","Qui est le plus susceptible de tricher sur son score au bowling ?","Qui est le plus susceptible de quitter une soirée sans dire au revoir ?","Qui est le plus susceptible de faire semblant de ne pas voir quelqu'un dans la rue ?","Qui est le plus susceptible de cacher un surnom gênant ?","Qui est le plus susceptible de lâcher un secret de famille au pire moment ?","Qui est le plus susceptible de jurer « plus jamais » et de recommencer le lendemain ?","Qui est le plus susceptible de prendre la plus grosse part sans demander ?","Qui est le plus susceptible de faire semblant d'être malade pour éviter une corvée ?","Qui est le plus susceptible de s'attribuer l'idée de quelqu'un d'autre ?","Qui est le plus susceptible d'offrir un cadeau qu'on lui avait offert ?","Qui est le plus susceptible de trouver une excuse pour ne jamais faire la vaisselle ?","Qui est le plus susceptible d'avoir un plaisir coupable inavouable ?","Qui est le plus susceptible de critiquer quelqu'un dès qu'il quitte la pièce ?","Qui choisirais-tu pour t'inventer un alibi ?","Qui choisirais-tu pour te dire franchement ce qu'il pense de ta coupe de cheveux ?","Qui choisirais-tu pour garder ton historique de recherche secret ?"];
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let S;
+const fresh=()=>({ph:'setup',pl:['Dams','Ben','Domi','Béa','Clem','Math'],sample:false,spicy:false,custom:'',used:[],qs:[],a:[],turn:0,qi:0});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const P=i=>esc(S.pl[i]);
+const who=(i,s=28)=>`<span class="who">${av(i,s)}<b>${P(i)}</b></span>`;
+
+function draw(){
+  const cus=S.custom.split('\n').map(s=>s.trim()).filter(Boolean);
+  const pool=[...BASE,...(S.spicy?SPICY:[])];
+  let fc=cus.filter(q=>!S.used.includes(q)),fp=pool.filter(q=>!S.used.includes(q));
+  if(fc.length+fp.length<NQ){S.used=[];fc=cus;fp=pool}
+  const a=shuffle(fc).slice(0,3);
+  const out=shuffle([...a,...shuffle(fp).slice(0,NQ-a.length)]);
+  S.used.push(...out);return out;
+}
+function newGame(){S.qs=draw();S.a=S.pl.map(()=>[]);S.turn=0;S.qi=0;S.showV=false;S.ph='passA'}
+const tally=q=>{const c=S.pl.map(()=>0);S.a.forEach(r=>c[r[q]]++);return c};
+const tops=c=>{const m=Math.max(...c);return m?c.map((v,i)=>v===m?i:-1).filter(i=>i>=0):[]};
+const quitBtn=()=>`<button class="ghostbtn" data-act="quit">${S.qc?'Vraiment quitter ?':'Quitter'}</button>`;
+const top=lbl=>`<header class="bar"><span>${lbl}</span>${quitBtn()}</header>`;
+
+function vSetup(){
+  const n=S.pl.length;
+  return `<div class="screen">
+<section class="hero band"><div class="wrap"><div><h1>Le jury a parlé</h1><p>5 questions, chacun désigne en secret un joueur, puis on découvre les verdicts. Une partie dure environ 5 minutes.</p></div><div class="art">${ART}</div></div></section>
+<section class="band setup"><div class="wrap">
+<div class="grid2">
+ <div class="card"><h2>Les joueurs</h2>
+  <form id="addf"><input id="pname" maxlength="16" placeholder="Prénom" autocomplete="off" aria-label="Prénom du joueur"><button>Ajouter</button></form>
+  <ul class="plist">${S.pl.map((p,i)=>`<li>${av(i,34)}${esc(p)}<button data-act="rm" data-i="${i}" aria-label="Retirer ${esc(p)}">×</button></li>`).join('')}</ul>
+  <p class="hint">${S.sample?'Prénoms d\'exemple : retire-les et ajoute les vôtres. ':''}3 à 10 joueurs, un seul téléphone qui circule.</p>
+ </div>
+ <div class="card"><h2>Les questions</h2>
+  <label class="opt" for="opt-spicy"><div><b>Questions piquantes</b><small>Plus taquines, toujours en famille</small></div><input type="checkbox" class="sw" id="opt-spicy" ${S.spicy?'checked':''}></label>
+  <details ${S.custom?'open':''}><summary>Vos propres questions</summary><textarea id="custom" placeholder="Une question par ligne. Jusqu'à 3 par partie, en priorité.">${esc(S.custom)}</textarea></details>
+  <p class="hint">${BASE.length+SPICY.length} questions au total, sans répétition d'une partie à l'autre.</p>
+ </div>
+</div>
+<button class="big" data-act="start" ${n<3?'disabled':''}>${n<3?'Encore '+(3-n)+' joueur'+(3-n>1?'s':'')+' minimum':'Lancer la partie'}</button>
+<h2 style="margin-top:36px">Comment on joue</h2>
+<div class="how">
+ <div><h3>1. En secret</h3><p>Le téléphone circule. Pour chacune des 5 questions, tu désignes un joueur, toi compris si tu veux.</p></div>
+ <div><h3>2. Le verdict</h3><p>Pour chaque question, on découvre qui le jury a désigné. Un bouton montre qui a voté quoi.</p></div>
+ <div><h3>3. Dans le mille</h3><p>+1 point chaque fois que tu votes comme la majorité. Le meilleur juge gagne.</p></div>
+</div>
+</div></section></div>`;
+}
+
+const vPass=()=>`${top('Tour '+(S.turn+1)+' sur '+S.pl.length)}<section class="band pass screen"><div class="wrap"><p>Passe le téléphone à</p><div class="bav">${av(S.turn,132)}</div><h2>${P(S.turn)}</h2><p class="hint">Les autres, on détourne les yeux.</p><button class="big" data-act="goA">C'est moi, ${P(S.turn)}</button></div></section>`;
+
+function vAns(){
+  const cur=S.a[S.turn][S.qi];
+  return `${top('Tour '+(S.turn+1)+' sur '+S.pl.length)}<section class="band play screen"><div class="wrap">
+<p class="kick">${P(S.turn)} · question ${S.qi+1} sur ${NQ}</p>
+<h2 class="q">${esc(S.qs[S.qi])}</h2>
+<div class="pgrid">${S.pl.map((_,i)=>`<button class="pbtn${cur===i?' on':''}" data-act="pick" data-p="${i}">${av(i,56)}<span>${P(i)}</span></button>`).join('')}</div>
+<div class="row"><button class="ghostbtn" data-act="back" ${S.qi?'':'disabled'}>← Précédente</button><span class="dots">${S.qs.map((_,q)=>`<i class="${q<S.qi?'f':''}"></i>`).join('')}</span></div>
+</div></section>`;
+}
+
+function vRev(){
+  const q=S.qi,c=tally(q),tp=tops(c),mx=Math.max(1,...c);
+  const order=S.pl.map((_,i)=>i).sort((a,b)=>c[b]-c[a]).filter(i=>c[i]>0);
+  const voters=i=>S.showV?S.a.map((r,v)=>r[q]===i?v:-1).filter(v=>v>=0).map(v=>`<span>${P(v)}</span>`).join(''):'';
+  return `${top('Verdict '+(q+1)+' sur '+NQ)}<section class="band play screen"><div class="wrap">
+<h2 class="q">${esc(S.qs[q])}</h2>
+<div class="verdict">${tp.length>1?'Égalité :':'Le jury a parlé :'} ${tp.map(i=>who(i,44)).join(' ')}</div>
+<div class="bars">${order.map(i=>`<div class="br${tp.includes(i)?' top':''}">${who(i,26)}<div class="t"><i style="width:${c[i]/mx*100}%"></i></div><span>${c[i]}</span>${S.showV?`<div class="voters">${voters(i)||'<span>Personne</span>'}</div>`:''}</div>`).join('')}</div>
+<button class="ghostbtn toggle" data-act="tv">${S.showV?'Cacher les votes':'Qui a voté quoi ?'}</button>
+<button class="big" data-act="nextQ">${q+1<NQ?'Verdict suivant':'Résultats'}</button></div></section>`;
+}
+
+function vEnd(){
+  const n=S.pl.length,votes=Array(n).fill(0),pts=Array(n).fill(0);
+  S.qs.forEach((_,q)=>{const c=tally(q),tp=tops(c);c.forEach((v,i)=>votes[i]+=v);S.a.forEach((r,v)=>{if(tp.includes(r[q]))pts[v]++})});
+  const self=S.a.map((r,i)=>r.filter(x=>x===i).length);
+  const order=S.pl.map((_,i)=>i).sort((a,b)=>pts[b]-pts[a]);
+  const pod=[order[1],order[0],order[2]].filter(i=>i!==undefined);
+  const H={[order[0]]:150,[order[1]]:105,[order[2]]:75};
+  const aw=(t,ids,sub)=>`<div class="card"><h3>${t}</h3><p>${ids.length?ids.map(i=>who(i,36)).join(' '):'Personne'}</p><p class="hint">${sub}</p></div>`;
+  return `<section class="band play screen"><div class="wrap" style="max-width:900px"><h2 class="q" style="text-align:center">Résultats</h2>
+<div class="podium">${pod.map(i=>`<div class="pod">${av(i,i===order[0]?72:56)}<span>${P(i)}</span><div style="height:${H[i]}px;background:${COLORS[i%10]}">${pts[i]}</div></div>`).join('')}</div>
+<p class="hint" style="text-align:center;margin-top:-12px">Points « dans le mille » : un par vote avec la majorité.</p>
+<div class="awards" style="margin-top:20px">
+${aw('Élu·e de la soirée',tops(votes),`${Math.max(...votes)} fois désigné·e`)}
+${aw('Le plus lucide sur soi',tops(self),Math.max(...self)?`S'est désigné·e ${Math.max(...self)} fois`:'')}
+</div>
+<h2 style="margin-top:30px">Les verdicts</h2>
+<ul class="hl">${S.qs.map((q,i)=>`<li><span>${esc(q)}</span>${tops(tally(i)).map(p=>who(p,26)).join(' ')}</li>`).join('')}</ul>
+<button class="big" data-act="again">Rejouer avec 5 nouvelles questions</button>
+<button class="ghostbtn" style="width:100%;margin-top:14px" data-act="setup">Changer les joueurs</button>
+</div></section>`;
+}
+
+let last='';
+function render(){
+  const V={setup:vSetup,passA:vPass,ans:vAns,rev:vRev,end:vEnd}[S.ph]||vSetup;
+  document.getElementById('app').innerHTML=V();
+  const k=S.ph+S.turn+S.qi;if(k!==last){window.scrollTo(0,0);last=k}
+  save();
+}
+function act(a,d){
+  if(a!=='quit')S.qc=false;
+  switch(a){
+  case 'rm':S.pl.splice(+d.i,1);S.sample=false;break;
+  case 'start':if(S.pl.length<3)return;newGame();break;
+  case 'goA':S.ph='ans';S.qi=0;break;
+  case 'pick':S.a[S.turn][S.qi]=+d.p;
+    if(S.qi+1<NQ)S.qi++;else{S.turn++;S.qi=0;if(S.turn<S.pl.length)S.ph='passA';else{S.ph='rev';S.showV=false}}break;
+  case 'back':if(S.qi>0)S.qi--;break;
+  case 'tv':S.showV=!S.showV;break;
+  case 'nextQ':if(S.qi+1<NQ){S.qi++;S.showV=false}else S.ph='end';break;
+  case 'again':newGame();break;
+  case 'setup':S.ph='setup';break;
+  case 'quit':if(S.qc){S.qc=false;S.ph='setup'}else S.qc=true;break;
+  }
+  render();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;act(b.dataset.act,b.dataset)});
+document.addEventListener('submit',e=>{
+  if(e.target.id!=='addf')return;e.preventDefault();
+  const v=document.getElementById('pname').value.trim();
+  if(!v||S.pl.length>=10)return;
+  if(S.sample){S.pl=[];S.sample=false}
+  S.pl.push(v);render();document.getElementById('pname')?.focus();
+});
+document.addEventListener('change',e=>{if(e.target.id==='opt-spicy'){S.spicy=e.target.checked;save()}});
+document.addEventListener('input',e=>{if(e.target.id==='custom'){S.custom=e.target.value;save()}});
+
+function start(data){
+  if(data&&data.ph&&Array.isArray(data.a))S=data;
+  else{try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.ph&&Array.isArray(x.pl))S=x}catch(e){}}
+  if(!S)S=fresh();
+  if(S.sample){S.pl=['Dams','Ben','Domi','Béa','Clem','Math'];S.sample=false;S.ph='setup'}
+  render();
+}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

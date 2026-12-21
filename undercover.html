@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Undercover en famille</title>
+<meta name="claude:search" content="Jeu d'ambiance Undercover à jouer sur un seul téléphone qu'on se passe. L'app distribue en secret un mot aux civils, un mot proche aux undercovers et aucun mot à Mr. White, donne l'ordre de parole, gère le vote secret ou à main levée, les éliminations, la tentative de Mr. White et les points cumulés de la soirée. Ambiance espion : dossiers confidentiels kraft, tampons rouges et agents en chapeau et lunettes noires.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Special+Elite&family=Work+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#160e10;--bg2:#24171a;--ink:#f3e9d2;--paper:#e9d7a8;--pink:#2a1d12;--red:#e0362c;--mute:#b9a88c;--line:#4a3437}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Black Ops One",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0 0 .4em}
+.band{padding-block:clamp(20px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin-inline:auto}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.file{background:var(--paper);color:var(--pink);border-radius:6px 14px 14px 14px;padding:18px;position:relative;box-shadow:0 10px 0 rgba(0,0,0,.35)}
+.big{display:block;width:100%;min-height:58px;border:0;border-radius:12px;background:var(--red);color:#fff;font:22px "Black Ops One",Impact,sans-serif;margin-top:18px;box-shadow:0 5px 0 #8e1d16}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #8e1d16}
+.big:disabled{background:var(--bg2);color:var(--mute);box-shadow:none;cursor:not-allowed}
+.ghost{min-height:44px;padding:0 14px;border:2px solid var(--line);border-radius:10px;background:transparent;font-weight:700}
+.hint{color:var(--mute);font-size:14px;margin:.4em 0 0}
+.file .hint{color:#6b5638}
+.stamp{display:inline-block;font:20px "Black Ops One",sans-serif;color:var(--red);border:3px solid var(--red);border-radius:6px;padding:2px 10px;transform:rotate(-6deg);opacity:.9}
+.screen{animation:pop .25s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+.hero h1{font-size:clamp(46px,9vw,84px);margin:0}
+.hero p{font-size:18px;max-width:34em;margin:.6em 0 0}
+.art svg{width:100%;height:auto;display:block}
+@media(max-width:640px){.hero .wrap{grid-template-columns:1fr}.art{max-width:360px;margin:-6px auto 0;order:-1}}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:22px}
+.file h2{font-size:28px}
+#addf{display:flex;gap:8px}
+#pname,#guess{flex:1;font:16px "Work Sans",sans-serif;min-height:48px;border:2px solid var(--pink);border-radius:10px;padding:0 12px;background:#f6ead0;color:var(--pink)}
+#addf button{min-height:48px;border:0;border-radius:10px;background:var(--pink);color:var(--paper);font-weight:800;padding:0 16px}
+.plist{list-style:none;padding:0;margin:14px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+.plist li{display:flex;align-items:center;gap:6px;padding:3px;border:2px solid var(--pink);border-radius:40px;font-weight:800}
+.plist li button{width:34px;height:34px;border:0;border-radius:50%;background:transparent;font-size:20px;line-height:1}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px dashed #b49a6c}
+.opt small{display:block;color:#6b5638;font-size:13px;line-height:1.3}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:44px;height:44px;border:2px solid var(--pink);border-radius:10px;background:transparent;font-size:22px;font-weight:800}
+.step button:disabled{opacity:.3}
+.step b{min-width:26px;text-align:center;font-size:20px}
+.sw{appearance:none;width:52px;height:30px;border-radius:30px;border:2px solid var(--pink);background:#d8c391;position:relative;cursor:pointer;flex:none;margin:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--pink);transition:left .15s}
+.sw:checked{background:var(--red)}.sw:checked::after{left:25px;background:#fff}
+.seg{display:flex;border:2px solid var(--pink);border-radius:10px;overflow:hidden}
+.seg button{min-height:44px;border:0;background:transparent;padding:0 12px;font-weight:700;font-size:14px}
+.seg button.on{background:var(--pink);color:var(--paper)}
+.roles{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-weight:800}
+details{margin-top:6px}summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+textarea{width:100%;min-height:110px;font:16px "Work Sans",sans-serif;border:2px solid var(--pink);border-radius:10px;padding:10px;background:#f6ead0;color:var(--pink)}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px;margin-top:10px}
+.how div{border-top:3px solid var(--red);padding-top:8px}
+.how h3{font-size:20px;margin:0 0 .2em}.how p{margin:0;font-size:15px}
+.pts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pts span{background:var(--bg2);border-radius:8px;padding:6px 10px;font-weight:700}
+</style>
+<main id="app"></main>
+
+<style>
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px max(5vw,16px);border-bottom:2px solid var(--line);background:var(--bg2);font-weight:800;position:sticky;top:0;z-index:2}
+.play .wrap{max-width:720px}
+.kick{font-weight:800;color:var(--mute);margin:0 0 6px}
+.q{font-size:clamp(28px,6vw,42px);margin:0 0 18px}
+.pass{text-align:center}.pass .wrap{max-width:520px}
+.pass h2{font-size:clamp(40px,9vw,60px);margin:4px 0}
+.pass p{margin:0}
+.bav{display:inline-block;margin:12px 0 6px}
+.card{min-height:300px;display:grid;place-items:center;text-align:center;border:0;width:100%;margin-top:10px}
+.card .word{font:clamp(36px,10vw,60px)/1.1 "Special Elite",monospace;overflow-wrap:anywhere;margin:10px 0}
+.card .stamp{position:absolute;top:16px;right:16px}
+.tab{position:absolute;top:-14px;left:0;width:40%;height:16px;background:var(--paper);border-radius:8px 8px 0 0}
+.who{display:inline-flex;align-items:center;gap:6px;font-weight:800;vertical-align:middle}
+.av{flex:none;display:block}
+.order{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.order li{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:12px;background:var(--bg2);font-weight:800;font-size:18px}
+.order li i{font:22px "Black Ops One",sans-serif;font-style:normal;color:var(--red);width:28px}
+.order li.first{background:var(--paper);color:var(--pink)}
+.order li.out{opacity:.45;text-decoration:line-through}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px}
+.pbtn{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;border:2px solid var(--line);border-radius:14px;background:var(--bg2);font-weight:800}
+.pbtn span{overflow-wrap:anywhere;text-align:center;line-height:1.2}
+.pbtn:active{background:var(--red)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.row .ghost{flex:1}
+.res{display:grid;gap:8px;margin-top:6px}
+.res div{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 2em;gap:8px;align-items:center;font-weight:800}
+.res .t{height:22px;border-radius:6px;background:var(--bg2);overflow:hidden}.res .t i{display:block;height:100%;background:var(--red)}
+</style>
+
+<style>
+.elim{text-align:center}
+.elim .file{padding:26px 18px}
+.elim .role{font:clamp(30px,7vw,44px) "Black Ops One",sans-serif;margin:10px 0 0}
+.big-stamp{font-size:clamp(26px,6vw,36px);padding:4px 16px;margin-top:12px}
+.win{text-align:center;margin-bottom:20px}
+.win h2{font-size:clamp(34px,8vw,56px)}
+.words{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;margin-bottom:22px}
+.words .file{text-align:center}
+.words .word{font:30px "Special Elite",monospace;overflow-wrap:anywhere}
+.cast{list-style:none;padding:0;margin:0 0 24px;display:grid;gap:8px}
+.cast li{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:12px;background:var(--bg2);flex-wrap:wrap}
+.cast li .tag{font-weight:800;font-size:14px;padding:2px 8px;border-radius:6px;background:var(--paper);color:var(--pink)}
+.cast li .tag.uc{background:var(--red);color:#fff}.cast li .tag.mw{background:#fff;color:#000}
+.cast li .gain{margin-left:auto;font:20px "Black Ops One",sans-serif;color:var(--red)}
+.board{display:grid;gap:8px}
+.board div{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 2.6em;gap:8px;align-items:center;font-weight:800}
+.board .t{height:22px;border-radius:6px;background:var(--bg2);overflow:hidden}.board .t i{display:block;height:100%;background:var(--paper)}
+.board b.n{font:22px "Black Ops One",sans-serif;text-align:end}
+</style>
+
+<script>
+{
+const KEY='undercover-v1';
+const COLORS=['#e0362c','#3b6bff','#1fa37a','#f2a20c','#d6398f','#17a6c4','#8d5cf6','#b0743f','#c2c21a','#ff7a5c','#7fb3ff','#e9d7a8'];
+const K='#120a0b',PA='#e9d7a8';
+const av=(i,s=44,out=false)=>{const c=COLORS[i%12],v=i%3;
+ return `<svg class="av" width="${s}" height="${s}" viewBox="0 0 40 40" aria-hidden="true" ${out?'style="filter:grayscale(1);opacity:.6"':''}><circle cx="20" cy="20" r="19" fill="${c}"/>
+<path d="M6 39Q7 28 20 27Q33 28 34 39Z" fill="#2a1d12"/><path d="M15 27.5L20 34L25 27.5Z" fill="${PA}"/>
+<ellipse cx="20" cy="20" rx="7" ry="8" fill="${PA}"/>
+${v===1?`<path d="M15.5 24.5q4.5-2 9 0" stroke="${K}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`:''}
+<rect x="12.8" y="17" width="6" height="3.6" rx="1.6" fill="${K}"/><rect x="21.2" y="17" width="6" height="3.6" rx="1.6" fill="${K}"/><path d="M18.5 18.2h3" stroke="${K}" stroke-width="1.4"/>
+${v===2?`<path d="M17 25h6" stroke="${K}" stroke-width="1.8" stroke-linecap="round"/>`:''}
+<path d="M13 14Q14 4.5 20 5.5Q26 4.5 27 14Z" fill="${K}"/><path d="M13.2 12.2Q20 10.6 26.8 12.2L27 14Q20 12.6 13 14Z" fill="${c}"/>
+<path d="M7 15.5Q20 11 33 15.5L31 17Q20 13.6 9 17Z" fill="${K}"/>
+${out?`<path d="M8 8L32 32M32 8L8 32" stroke="#e0362c" stroke-width="4" stroke-linecap="round"/>`:''}</svg>`};
+const ART=`<svg viewBox="0 0 360 240" role="img" aria-label="Un dossier confidentiel kraft avec la photo d'un agent en chapeau et lunettes noires, relié par un fil rouge">
+<path d="M40 52h90l14 16h176v150H40Z" fill="#b8a170"/>
+<path d="M28 74h300v156H28Z" fill="#000" opacity=".35" transform="translate(8 8)"/>
+<path d="M28 74h300v156H28Z" fill="#e9d7a8"/>
+<path d="M28 74h300v8H28Z" fill="#f6ead0"/>
+<g transform="rotate(-5 110 150)"><rect x="56" y="96" width="104" height="120" fill="#fff"/><rect x="64" y="104" width="88" height="88" fill="#3b2a24"/>
+<g transform="translate(64 104) scale(2.2)"><circle cx="20" cy="20" r="19" fill="#e0362c" opacity=".25"/><path d="M6 39Q7 28 20 27Q33 28 34 39Z" fill="#120a0b"/><path d="M15 27.5L20 34L25 27.5Z" fill="#e9d7a8"/><ellipse cx="20" cy="20" rx="7" ry="8" fill="#e9d7a8"/><rect x="12.8" y="17" width="6" height="3.6" rx="1.6" fill="#120a0b"/><rect x="21.2" y="17" width="6" height="3.6" rx="1.6" fill="#120a0b"/><path d="M13 14Q14 4.5 20 5.5Q26 4.5 27 14Z" fill="#120a0b"/><path d="M7 15.5Q20 11 33 15.5L31 17Q20 13.6 9 17Z" fill="#120a0b"/></g>
+<path d="M100 90v22" stroke="#8a8a8a" stroke-width="5" stroke-linecap="round"/></g>
+<g font-family="Special Elite,monospace" fill="#2a1d12" font-size="13"><text x="186" y="118">AGENT : ???</text><text x="186" y="140">MOT : ██████</text><text x="186" y="162">STATUT : infiltré</text></g>
+<g transform="rotate(-12 262 200)"><rect x="196" y="180" width="128" height="38" rx="5" fill="none" stroke="#e0362c" stroke-width="4"/><text x="260" y="206" text-anchor="middle" font-family="Black Ops One,Impact,sans-serif" font-size="20" fill="#e0362c">SECRET</text></g>
+<path d="M108 92Q200 20 330 40" stroke="#e0362c" stroke-width="3" fill="none"/><circle cx="108" cy="92" r="6" fill="#e0362c"/><circle cx="330" cy="40" r="6" fill="#e0362c"/>
+</svg>`;
+
+const EASY=[["Chat","Chien"],["Pomme","Poire"],["Plage","Piscine"],["Café","Thé"],["Train","Avion"],["Pizza","Hamburger"],["Lion","Tigre"],["Fourchette","Cuillère"],["Ski","Luge"],["Guitare","Violon"],["Lune","Soleil"],["Vélo","Trottinette"],["Croissant","Pain au chocolat"],["Football","Rugby"],["Crayon","Stylo"],["Lait","Yaourt"],["Père Noël","Lapin de Pâques"],["Sapin","Palmier"],["Chocolat","Caramel"],["Dauphin","Requin"],["Pompier","Policier"],["Château","Palais"],["Neige","Pluie"],["Fraise","Framboise"],["Chaussure","Botte"],["Téléphone","Ordinateur"],["Livre","Magazine"],["Bougie","Lampe"],["Abeille","Guêpe"],["Pirate","Cow-boy"],["Princesse","Reine"],["Cinéma","Théâtre"],["Gâteau","Crêpe"],["Bus","Tramway"],["Hiver","Automne"],["Fromage","Beurre"],["Canapé","Lit"],["Cheval","Âne"],["Orange","Citron"],["Bateau","Sous-marin"],["Dentiste","Coiffeur"],["Escargot","Limace"],["Tente","Cabane"],["Sorcière","Fée"],["Écureuil","Hérisson"],["Radiateur","Cheminée"],["Bonnet","Casquette"],["Glace","Sorbet"],["Pingouin","Ours polaire"],["Dinosaure","Dragon"],["Trompette","Saxophone"],["Bûche de Noël","Galette des rois"],["Tortue","Lézard"],["Parapluie","Imperméable"],["Zoo","Ferme"],["Toboggan","Balançoire"],["Marteau","Tournevis"],["Boulanger","Pâtissier"],["Montagne","Volcan"],["Fusée","Avion"]];
+const SUBTLE=[["Crêpe","Galette"],["Crocodile","Alligator"],["Lapin","Lièvre"],["Corbeau","Corneille"],["Clémentine","Mandarine"],["Cappuccino","Latte"],["Tarte","Quiche"],["Mouton","Chèvre"],["Lac","Étang"],["Mer","Océan"],["Pull","Gilet"],["Chaussette","Collant"],["Confiture","Compote"],["Chou-fleur","Brocoli"],["Concombre","Courgette"],["Fleuve","Rivière"],["Village","Hameau"],["Moto","Scooter"],["Phoque","Otarie"],["Grenouille","Crapaud"],["Vin","Champagne"],["Bière","Cidre"],["Couteau","Ciseaux"],["Hôtel","Auberge"],["Piano","Orgue"],["Muffin","Cupcake"],["Raclette","Fondue"],["Pyjama","Peignoir"],["Tasse","Mug"],["Escalier","Échelle"],["Bibliothèque","Librairie"],["Chocolat noir","Chocolat au lait"],["Avocat","Notaire"],["Sirop","Jus de fruits"],["Nuage","Brouillard"],["Gendarme","Policier"],["Taxi","VTC"],["Koala","Paresseux"],["Abricot","Pêche"],["Saumon","Truite"],["Moustique","Mouche"],["Écharpe","Foulard"],["Marionnette","Peluche"],["Cerf","Chevreuil"],["Baguette","Pain de campagne"],["Bougie","Lanterne"],["Rap","Slam"],["Mairie","Préfecture"]];
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'').replace(/[sx]$/,'');
+const lev=(a,b)=>{const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]};
+const close=(g,w)=>{const a=norm(g),b=norm(w);return a===b||(b.length>=5&&lev(a,b)<=1)};
+
+let S;
+const fresh=()=>({ph:'setup',pl:['Dams','Ben','Domi','Béa','Clem','Math'],sample:false,o:{uc:1,mw:1,auto:true,easy:true,subtle:false,only:false,vote:'secret'},custom:'',used:[],tot:{},g:null,qc:false});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const P=i=>esc(S.pl[i]);
+const who=(i,s=30,out)=>`<span class="who">${av(i,s,out)}<b>${P(i)}</b></span>`;
+const ROLE={civ:'Civil',uc:'Undercover',mw:'Mr. White'};
+
+const maxImp=n=>Math.ceil(n/2)-1;
+function autoRoles(){const n=S.pl.length;const [u,m]=n<=4?[1,0]:n<=6?[1,1]:n<=9?[2,1]:[3,1];S.o.uc=u;S.o.mw=m;clampRoles()}
+function clampRoles(){const mx=Math.max(1,maxImp(S.pl.length));S.o.uc=Math.max(1,Math.min(S.o.uc,mx));S.o.mw=Math.max(0,Math.min(S.o.mw,mx-S.o.uc))}
+
+function customPairs(){return S.custom.split('\n').map(l=>l.split(/\s*[\/;,]\s*|\s+-\s+/).map(x=>x.trim()).filter(Boolean)).filter(p=>p.length===2)}
+function pool(){let p=customPairs();if(!S.o.only||!p.length){if(S.o.easy||!S.o.subtle)p=p.concat(EASY);if(S.o.subtle)p=p.concat(SUBTLE)}return p}
+function newGame(){
+  const n=S.pl.length;clampRoles();
+  let pl=pool(),key=x=>x.join('|'),av_=pl.filter(x=>!S.used.includes(key(x)));
+  if(!av_.length){S.used=[];av_=pl}
+  const pair=pick(av_);S.used.push(key(pair));
+  const [cw,uw]=Math.random()<.5?pair:[pair[1],pair[0]];
+  const roles=shuffle([...Array(S.o.uc).fill('uc'),...Array(S.o.mw).fill('mw'),...Array(n-S.o.uc-S.o.mw).fill('civ')]);
+  S.g={cw,uw,roles,alive:roles.map(()=>true),round:1,turn:0,rev:false,votes:{},voter:0,tie:null,revote:false,last:null,win:null,gain:null,order:[],peek:null,mwFail:false};
+  S.ph='distPass';
+}
+const word=i=>{const r=S.g.roles[i];return r==='civ'?S.g.cw:r==='uc'?S.g.uw:null};
+const alive=()=>S.g.roles.map((_,i)=>i).filter(i=>S.g.alive[i]);
+function setOrder(){
+  const a=alive(),cand=a.filter(i=>S.g.roles[i]!=='mw'),st=pick(cand.length?cand:a),k=a.indexOf(st);
+  S.g.order=[...a.slice(k),...a.slice(0,k)];
+}
+function startRound(){S.g.votes={};S.g.voter=0;S.g.tie=null;S.g.revote=false;setOrder();S.ph='talk'}
+const candidates=()=>S.g.tie||alive();
+function voters(){return alive()}
+function resolve(){
+  const c={};Object.values(S.g.votes).forEach(v=>c[v]=(c[v]||0)+1);
+  const mx=Math.max(...Object.values(c)),tied=Object.keys(c).filter(k=>c[k]===mx).map(Number);
+  S.g.tally=c;
+  if(tied.length>1&&!S.g.revote){S.g.tie=tied;S.g.revote=true;S.ph='tie';return}
+  eliminate(tied.length>1?pick(tied):tied[0],mx,tied.length>1);
+}
+function eliminate(i,v,luck){S.g.alive[i]=false;S.g.last={i,v,luck};S.ph='elim'}
+function checkWin(){
+  const a=alive(),civ=a.filter(i=>S.g.roles[i]==='civ').length,imp=a.length-civ;
+  if(imp===0)return finish('civ');
+  if(civ<=1)return finish('imp');
+  S.g.round++;startRound();
+}
+function finish(w){
+  const g=S.g,gain=g.roles.map(()=>0);
+  g.roles.forEach((r,i)=>{if(w==='civ'&&r==='civ')gain[i]=2;if(w==='imp'){if(r==='uc')gain[i]=10;if(r==='mw')gain[i]=6}});
+  if(w==='mw')gain[g.last.i]=6;
+  g.win=w;g.gain=gain;
+  S.pl.forEach((p,i)=>S.tot[p]=(S.tot[p]||0)+gain[i]);
+  S.ph='end';
+}
+
+const quit=()=>`<button class="ghost" data-act="quit">${S.qc?'Vraiment quitter ?':'Quitter'}</button>`;
+const top=l=>`<header class="bar"><span>${l}</span>${quit()}</header>`;
+
+function vSetup(){
+  const n=S.pl.length,o=S.o,mx=Math.max(1,maxImp(n)),civ=n-o.uc-o.mw;
+  const stp=(k,label,sub,dis1,dis2)=>`<div class="opt"><div><b>${label}</b><small>${sub}</small></div><div class="step"><button data-act="inc" data-k="${k}" data-d="-1" aria-label="Moins" ${dis1?'disabled':''}>−</button><b>${o[k]}</b><button data-act="inc" data-k="${k}" data-d="1" aria-label="Plus" ${dis2?'disabled':''}>+</button></div></div>`;
+  const tog=(k,label,sub)=>`<label class="opt" for="opt-${k}"><div><b>${label}</b><small>${sub}</small></div><input type="checkbox" class="sw" id="opt-${k}" ${o[k]?'checked':''}></label>`;
+  const nc=customPairs().length,board=Object.keys(S.tot).length;
+  return `<div class="screen">
+<section class="hero band"><div class="wrap"><div><h1>Undercover</h1><p>Les civils partagent un mot. Les undercovers en ont un très proche sans le savoir. Mr. White n'en a aucun. Démasquez les infiltrés avant qu'ils ne prennent le contrôle.</p></div><div class="art">${ART}</div></div></section>
+<section class="band"><div class="wrap">
+<div class="grid2">
+ <div class="file"><div class="tab"></div><h2>Les agents</h2>
+  <form id="addf"><input id="pname" maxlength="16" placeholder="Prénom" autocomplete="off" aria-label="Prénom du joueur"><button>Ajouter</button></form>
+  <ul class="plist">${S.pl.map((p,i)=>`<li>${av(i,34)}${esc(p)}<button data-act="rm" data-i="${i}" aria-label="Retirer ${esc(p)}">×</button></li>`).join('')}</ul>
+  <p class="hint">${S.sample?'Prénoms d\'exemple : retire-les et ajoute les vôtres. ':''}3 à 12 joueurs, un seul téléphone qui circule.</p>
+  <div style="margin-top:14px">${stp('uc','Undercovers','Mot proche, ils ne savent pas qu\'ils le sont',o.uc<=1,o.uc+o.mw>=mx)}${stp('mw','Mr. White','Aucun mot ; éliminé, il peut deviner celui des civils',o.mw<=0,o.uc+o.mw>=mx)}</div>
+  <div class="roles"><span>${civ} civil${civ>1?'s':''}</span><span>${o.uc} undercover${o.uc>1?'s':''}</span><span>${o.mw} Mr. White</span></div>
+ </div>
+ <div class="file"><div class="tab"></div><h2>Les mots</h2>
+  ${tog('easy','Tout public','Paires simples, enfants compris')}
+  ${tog('subtle','Paires subtiles','Mots très proches, pour joueurs aguerris')}
+  <details ${S.custom?'open':''}><summary>Vos paires${nc?` (${nc})`:''}</summary><textarea id="custom" placeholder="Une paire par ligne, séparée par / &#10;Raclette / Tartiflette&#10;Métabief / Les Rousses">${esc(S.custom)}</textarea>
+  <label class="opt" for="opt-only"><div><b>Uniquement nos paires</b></div><input type="checkbox" class="sw" id="opt-only" ${o.only?'checked':''}></label></details>
+  <div class="opt" style="border:0"><div><b>Vote</b><small>${o.vote==='secret'?'Chacun vote en secret en se passant le téléphone':'On vote à voix haute, l\'app enregistre l\'éliminé'}</small></div><div class="seg"><button data-act="vote" data-v="secret" class="${o.vote==='secret'?'on':''}">Secret</button><button data-act="vote" data-v="hand" class="${o.vote==='hand'?'on':''}">Main levée</button></div></div>
+ </div>
+</div>
+<button class="big" data-act="start" ${n<3?'disabled':''}>${n<3?'Il faut au moins 3 agents':'Distribuer les mots'}</button>
+${board?`<button class="ghost" style="width:100%;margin-top:12px" data-act="reset">Remettre les points de la soirée à zéro</button>`:''}
+<h2 style="margin-top:36px">Le briefing</h2>
+<div class="how">
+ <div><h3>Distribution</h3><p>Chacun découvre son mot en secret. Personne ne sait s'il est civil ou undercover ; seul Mr. White sait qu'il n'a rien.</p></div>
+ <div><h3>Indices</h3><p>À tour de rôle, chacun dit un mot ou une courte phrase liée à son mot. Assez précis pour être reconnu, assez flou pour ne rien trahir.</p></div>
+ <div><h3>Vote</h3><p>On élimine un suspect ; son rôle est révélé. Mr. White éliminé peut gagner seul s'il devine le mot des civils.</p></div>
+ <div><h3>Fin</h3><p>Les civils gagnent quand tous les infiltrés sont éliminés. Les infiltrés gagnent s'il ne reste plus qu'un civil.</p></div>
+</div>
+<div class="pts"><span>Victoire des civils : +2 par civil</span><span>Victoire des infiltrés : +10 par undercover, +6 par Mr. White</span><span>Mr. White devine le mot : +6</span></div>
+</div></section></div>`;
+}
+
+function vDistPass(){const t=S.g.turn;return `${top('Distribution · '+(t+1)+' sur '+S.pl.length)}<section class="band pass screen"><div class="wrap"><p>Passe le téléphone à</p><div class="bav">${av(t,132)}</div><h2>${P(t)}</h2><p class="hint">Les autres, on détourne les yeux.</p><button class="big" data-act="goD">C'est moi, ${P(t)}</button></div></section>`}
+function cardHTML(i,rev,act){
+  const w=word(i);
+  if(!rev)return `<button class="file card" data-act="${act}"><div class="tab"></div><div><span class="stamp">Top secret</span><p class="word" style="margin-top:50px">• • •</p><p class="hint">Touche pour ouvrir ton dossier</p></div></button>`;
+  return `<div class="file card"><div class="tab"></div><div>${w?`<p class="hint">Ton mot</p><p class="word">${esc(w)}</p><p class="hint">Mémorise-le. Tu ne sais pas si tu es civil ou undercover.</p>`:`<span class="stamp big-stamp">Mr. White</span><p class="word" style="font-size:28px">Tu n'as pas de mot</p><p class="hint">Écoute les autres et bluffe. Éliminé, tu pourras tenter de deviner le mot des civils.</p>`}</div></div>`;
+}
+function vDist(){const t=S.g.turn;return `${top('Distribution · '+(t+1)+' sur '+S.pl.length)}<section class="band play screen"><div class="wrap"><p class="kick">Dossier de ${P(t)}</p>${cardHTML(t,S.g.rev,'reveal')}${S.g.rev?`<button class="big" data-act="nextD">Refermer et passer</button>`:''}</div></section>`}
+
+function vTalk(){
+  const g=S.g;
+  return `${top('Tour '+g.round)}<section class="band play screen"><div class="wrap">
+<h2 class="q">Tour d'indices</h2><p style="margin-top:-8px">Chacun donne un indice sur son mot, dans cet ordre.</p>
+<ol class="order">${g.order.map((i,k)=>`<li class="${k===0?'first':''}"><i>${k+1}</i>${av(i,36)}${P(i)}${k===0?' <span class="hint" style="margin:0 0 0 auto;color:#6b5638">commence</span>':''}</li>`).join('')}</ol>
+${g.roles.some((_,i)=>!g.alive[i])?`<p class="hint" style="margin-top:14px">Éliminés : ${g.roles.map((r,i)=>g.alive[i]?'':`${P(i)} (${ROLE[r]})`).filter(Boolean).join(', ')}</p>`:''}
+<button class="big" data-act="toVote">Passer au vote</button>
+<div class="row"><button class="ghost" data-act="peekPick">Revoir mon mot</button></div>
+</div></section>`;
+}
+function vPeekPick(){return `${top('Revoir un mot')}<section class="band play screen"><div class="wrap"><h2 class="q">Qui veut revoir son mot ?</h2><div class="pgrid">${alive().map(i=>`<button class="pbtn" data-act="peek" data-p="${i}">${av(i,52)}<span>${P(i)}</span></button>`).join('')}</div><div class="row"><button class="ghost" data-act="toTalk">Retour</button></div></div></section>`}
+function vPeek(){const i=S.g.peek;return `${top('Revoir un mot')}<section class="band play screen"><div class="wrap"><p class="kick">Seul·e ${P(i)} regarde</p>${cardHTML(i,S.g.rev,'reveal')}<button class="big" data-act="toTalk">Refermer</button></div></section>`}
+
+function vVotePass(){const v=voters()[S.g.voter];return `${top('Vote'+(S.g.revote?' de départage':'')+' · '+(S.g.voter+1)+' sur '+voters().length)}<section class="band pass screen"><div class="wrap"><p>Passe le téléphone à</p><div class="bav">${av(v,132)}</div><h2>${P(v)}</h2><p class="hint">Vote secret : personne ne regarde.</p><button class="big" data-act="goV">C'est moi, ${P(v)}</button></div></section>`}
+function vVote(){
+  const v=voters()[S.g.voter],c=candidates();
+  return `${top('Vote · '+P(v))}<section class="band play screen"><div class="wrap"><h2 class="q">${S.g.revote?'Départage : qui éliminer ?':'Qui est l\'infiltré ?'}</h2><div class="pgrid">${c.filter(i=>i!==v).map(i=>`<button class="pbtn" data-act="cast" data-p="${i}">${av(i,52)}<span>${P(i)}</span></button>`).join('')}</div></div></section>`;
+}
+function vHand(){return `${top('Vote à main levée')}<section class="band play screen"><div class="wrap"><h2 class="q">${S.g.tie?'Départage':'Votez !'} Qui est éliminé ?</h2><p style="margin-top:-8px">Comptez les votes à voix haute, puis touchez le joueur éliminé.</p><div class="pgrid">${candidates().map(i=>`<button class="pbtn" data-act="handOut" data-p="${i}">${av(i,52)}<span>${P(i)}</span></button>`).join('')}</div><div class="row"><button class="ghost" data-act="toTalk">Retour aux indices</button></div></div></section>`}
+function vTie(){const t=S.g.tie;return `${top('Égalité')}<section class="band play screen"><div class="wrap"><h2 class="q">Égalité !</h2><p style="font-size:18px">${t.map(i=>who(i,40)).join(' ')}</p><p>Les ex æquo ont 30 secondes chacun pour se défendre. Ensuite, tout le monde revote, uniquement entre eux. En cas de nouvelle égalité, le sort tranchera.</p><button class="big" data-act="revote">Revoter</button></div></section>`}
+function vElim(){
+  const {i,v,luck}=S.g.last,r=S.g.roles[i];
+  return `${top('Élimination')}<section class="band play elim screen"><div class="wrap"><div class="file"><div class="tab"></div>
+<p class="hint">${luck?'Nouvelle égalité : le sort a tranché.':S.o.vote==='secret'?`Éliminé·e avec ${v} vote${v>1?'s':''}`:'Éliminé·e par le groupe'}</p>
+<div style="display:inline-block;margin:8px 0">${av(i,110,true)}</div><h2 style="font-size:36px;margin:0">${P(i)}</h2>
+<p class="role">était…</p><span class="stamp big-stamp">${ROLE[r]}</span>
+</div>
+${r==='mw'?`<button class="big" data-act="toGuess">Mr. White tente sa chance</button>`:`<button class="big" data-act="cont">Continuer</button>`}</div></section>`;
+}
+function vGuess(){const i=S.g.last.i;return `${top('Dernière chance')}<section class="band play screen"><div class="wrap"><h2 class="q">${P(i)}, quel est le mot des civils ?</h2><form id="gf" style="display:flex;gap:8px"><input id="guess" autocomplete="off" placeholder="Ta proposition" aria-label="Proposition de Mr. White"><button class="ghost" style="background:var(--red);border-color:var(--red);color:#fff">Valider</button></form><p class="hint">Une seule tentative. Les petites fautes de frappe sont tolérées.</p></div></section>`}
+function vGuessFail(){return `${top('Raté')}<section class="band play elim screen"><div class="wrap"><div class="file"><span class="stamp big-stamp">Raté</span><p style="font-size:18px;margin-top:16px">Ce n'est pas le bon mot. Mr. White quitte la partie, qui continue sans lui.</p></div><button class="big" data-act="cont">Continuer</button></div></section>`}
+
+function vEnd(){
+  const g=S.g,title=g.win==='civ'?'Les civils gagnent':g.win==='imp'?'Les infiltrés gagnent':'Mr. White a trouvé le mot';
+  const sub=g.win==='mw'?`${P(g.last.i)} remporte la partie seul·e.`:g.win==='civ'?'Tous les infiltrés ont été démasqués.':'Il ne reste plus qu\'un civil.';
+  const rows=Object.entries(S.tot).filter(([p])=>S.pl.includes(p)).sort((a,b)=>b[1]-a[1]),mx=Math.max(1,...rows.map(r=>r[1]));
+  return `<section class="band play screen"><div class="wrap">
+<div class="win"><span class="stamp big-stamp">Dossier clos</span><h2 style="margin-top:16px">${title}</h2><p>${sub}</p></div>
+<div class="words"><div class="file"><p class="hint">Mot des civils</p><p class="word">${esc(g.cw)}</p></div><div class="file"><p class="hint">Mot des undercovers</p><p class="word">${esc(g.uw)}</p></div></div>
+<ul class="cast">${g.roles.map((r,i)=>`<li>${who(i,34,!g.alive[i])}<span class="tag ${r}">${ROLE[r]}</span>${g.gain[i]?`<span class="gain">+${g.gain[i]}</span>`:''}</li>`).join('')}</ul>
+<h2>Classement de la soirée</h2>
+<div class="board">${rows.map(([p,v])=>{const i=S.pl.indexOf(p);return `<div>${who(i,28)}<span class="t"><i style="width:${v/mx*100}%"></i></span><b class="n">${v}</b></div>`}).join('')}</div>
+<button class="big" data-act="again">Nouvelle partie</button>
+<button class="ghost" style="width:100%;margin-top:12px" data-act="setup">Changer les agents ou les réglages</button>
+</div></section>`;
+}
+
+let last='';
+function render(){
+  const V={setup:vSetup,distPass:vDistPass,dist:vDist,talk:vTalk,peekPick:vPeekPick,peek:vPeek,votePass:vVotePass,vote:vVote,hand:vHand,tie:vTie,elim:vElim,guess:vGuess,guessFail:vGuessFail,end:vEnd}[S.ph]||vSetup;
+  document.getElementById('app').innerHTML=V();
+  const k=S.ph+(S.g?S.g.turn+'.'+S.g.voter+'.'+S.g.round:'');if(k!==last){window.scrollTo(0,0);last=k}
+  if(S.ph==='guess')document.getElementById('guess')?.focus();
+  save();
+}
+function act(a,d){
+  if(a!=='quit')S.qc=false;
+  const g=S.g;
+  switch(a){
+  case 'rm':S.pl.splice(+d.i,1);S.sample=false;if(S.o.auto)autoRoles();else clampRoles();break;
+  case 'inc':S.o[d.k]+= +d.d;S.o.auto=false;clampRoles();break;
+  case 'vote':S.o.vote=d.v;break;
+  case 'reset':S.tot={};break;
+  case 'start':if(S.pl.length<3)return;newGame();break;
+  case 'goD':S.ph='dist';g.rev=false;break;
+  case 'reveal':g.rev=true;break;
+  case 'nextD':g.rev=false;g.turn++;if(g.turn<S.pl.length)S.ph='distPass';else startRound();break;
+  case 'peekPick':S.ph='peekPick';break;
+  case 'peek':g.peek=+d.p;g.rev=false;S.ph='peek';break;
+  case 'toTalk':g.rev=false;S.ph='talk';break;
+  case 'toVote':g.votes={};g.voter=0;S.ph=S.o.vote==='secret'?'votePass':'hand';break;
+  case 'goV':S.ph='vote';break;
+  case 'cast':g.votes[voters()[g.voter]]=+d.p;g.voter++;if(g.voter<voters().length)S.ph='votePass';else resolve();break;
+  case 'handOut':eliminate(+d.p,0,false);break;
+  case 'revote':g.votes={};g.voter=0;S.ph=S.o.vote==='secret'?'votePass':'hand';break;
+  case 'toGuess':S.ph='guess';break;
+  case 'cont':checkWin();break;
+  case 'again':newGame();break;
+  case 'setup':S.ph='setup';break;
+  case 'quit':if(S.qc){S.qc=false;S.ph='setup'}else S.qc=true;break;
+  }
+  render();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;act(b.dataset.act,b.dataset)});
+document.addEventListener('submit',e=>{
+  e.preventDefault();
+  if(e.target.id==='addf'){
+    const v=document.getElementById('pname').value.trim();
+    if(!v||S.pl.length>=12)return;
+    if(S.pl.includes(v))return;
+    if(S.sample){S.pl=[];S.sample=false}
+    S.pl.push(v);if(S.o.auto)autoRoles();else clampRoles();render();document.getElementById('pname')?.focus();
+  }else if(e.target.id==='gf'){
+    const v=document.getElementById('guess').value.trim();if(!v)return;
+    if(close(v,S.g.cw))finish('mw');else S.ph='guessFail';
+    render();
+  }
+});
+document.addEventListener('change',e=>{const m=e.target.id.match(/^opt-(\w+)$/);if(m){S.o[m[1]]=e.target.checked;if(!S.o.easy&&!S.o.subtle&&!(S.o.only&&customPairs().length)){S.o.easy=true;render()}else save()}});
+document.addEventListener('input',e=>{if(e.target.id==='custom'){S.custom=e.target.value;save()}});
+
+function start(data){
+  if(data&&data.ph&&Array.isArray(data.pl))S=data;
+  else{try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.ph&&Array.isArray(x.pl))S=x}catch(e){}}
+  if(!S)S=fresh();
+  if(S.sample){S.pl=['Dams','Ben','Domi','Béa','Clem','Math'];S.sample=false;if(S.o.auto)autoRoles()}
+  render();
+}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
