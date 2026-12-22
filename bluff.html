@@ -7,19 +7,19 @@
 <meta name="claude:search" content="Le Bluff est un jeu d'ambiance en ligne : chaque joueur, sur son téléphone, invente une fausse réponse crédible à une question sur un fait étonnant mais vrai. Toutes les réponses sont mélangées avec la vraie et chacun vote pour celle qu'il croit vraie : points pour trouver la vérité et pour piéger les autres. Parties par code à 4 lettres, rose vif et jaune.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="commun.css">
 <style>
-:root{color-scheme:light;--bg:#ff5d8f;--ink:#1d1020;--card:#fff6f9;--cink:#1d1020;--acc:#ffe14d;--acci:#1d1020;--line:#1d1020;--mute:#4d1830;--cmute:#6b4a5a;--tf:"Bowlby One",Impact,sans-serif}
+:root{--acc:#e0368a;--tint:light-dark(#ffd1e6,#4a1f33)}
 .blank{display:inline-block;min-width:3.2em;border-bottom:5px solid var(--ink);margin:0 .1em}
 .qcard{background:var(--card);color:var(--cink);border:3px solid var(--line);border-radius:20px;box-shadow:6px 6px 0 var(--line);padding:20px}
 .qcard .q{margin:0}
 .qcard .blank{border-color:var(--cink)}
 .opt-rev{border:3px solid var(--line);border-radius:14px;background:var(--card);color:var(--cink);padding:12px 14px;display:grid;gap:4px}
-.opt-rev.true{background:#ffe14d}
+.opt-rev.true{background:var(--tint)}
 .opt-rev b.t{font-size:19px}
 .opt-rev .meta{font-size:14px;font-weight:700;color:var(--cmute)}
-.opt-rev.true .meta{color:#4a3d00}
+.opt-rev.true .meta{color:var(--cink)}
 .stamp{display:inline-block;font:15px var(--tf);border:3px solid currentColor;border-radius:6px;padding:1px 8px;transform:rotate(-4deg);margin-left:6px}
 .info{margin-top:10px;font-weight:700}
 .list{display:grid;gap:10px;margin-top:16px}
@@ -99,11 +99,11 @@ const G={
   tagline:'Invente une fausse réponse assez crédible pour piéger la famille, puis débusque la vraie parmi les mensonges des autres.',
   art:`<svg viewBox="0 0 340 230" role="img" aria-label="Deux bulles, VRAI et FAUX, autour d'un visage malicieux">
 <path d="M18 30h128a14 14 0 0 1 14 14v52a14 14 0 0 1-14 14H74l-26 24 4-24H18A14 14 0 0 1 4 96V44a14 14 0 0 1 14-14z" fill="#1d1020" transform="translate(8 8)"/>
-<path d="M18 30h128a14 14 0 0 1 14 14v52a14 14 0 0 1-14 14H74l-26 24 4-24H18A14 14 0 0 1 4 96V44a14 14 0 0 1 14-14z" fill="#ffe14d" stroke="#1d1020" stroke-width="5"/>
-<text x="82" y="84" text-anchor="middle" font-family="Bowlby One,Impact" font-size="34" fill="#1d1020">VRAI ?</text>
+<path d="M18 30h128a14 14 0 0 1 14 14v52a14 14 0 0 1-14 14H74l-26 24 4-24H18A14 14 0 0 1 4 96V44a14 14 0 0 1 14-14z" fill="#fffaf0" stroke="#1d1020" stroke-width="5"/>
+<text x="82" y="84" text-anchor="middle" font-family="Lilita One,Impact" font-size="38" fill="#1d1020">VRAI ?</text>
 <path d="M194 8h128a14 14 0 0 1 14 14v52a14 14 0 0 1-14 14h-34l4 24-26-24h-72a14 14 0 0 1-14-14V22a14 14 0 0 1 14-14z" fill="#1d1020" transform="translate(-4 8)"/>
-<path d="M194 8h128a14 14 0 0 1 14 14v52a14 14 0 0 1-14 14h-34l4 24-26-24h-72a14 14 0 0 1-14-14V22a14 14 0 0 1 14-14z" fill="#fff6f9" stroke="#1d1020" stroke-width="5"/>
-<text x="258" y="62" text-anchor="middle" font-family="Bowlby One,Impact" font-size="34" fill="#1d1020">FAUX !</text>
+<path d="M194 8h128a14 14 0 0 1 14 14v52a14 14 0 0 1-14 14h-34l4 24-26-24h-72a14 14 0 0 1-14-14V22a14 14 0 0 1 14-14z" fill="#e0368a" stroke="#1d1020" stroke-width="5"/>
+<text x="258" y="62" text-anchor="middle" font-family="Lilita One,Impact" font-size="38" fill="#fff">FAUX !</text>
 <circle cx="182" cy="170" r="52" fill="#1d1020" transform="translate(7 7)"/><circle cx="182" cy="170" r="52" fill="#ff9a3c" stroke="#1d1020" stroke-width="5"/>
 <path d="M150 158q10-8 20 0M194 152q10-6 20 4" stroke="#1d1020" stroke-width="6" fill="none" stroke-linecap="round"/>
 <circle cx="160" cy="164" r="5" fill="#1d1020"/><circle cx="204" cy="162" r="5" fill="#1d1020"/>
@@ -210,7 +210,7 @@ ${Room.isHost()?`<button class="big" data-sh="restart">Rejouer avec de nouvelles
   const byKey=k=>Object.keys(votes).filter(v=>votes[v]===k);
   const sorted=[...ph.opts].sort((a,b)=>(a.truth?1:0)-(b.truth?1:0)||byKey(a.key).length-byKey(b.key).length);
   const last=ph.n+1>=p.n;
-  return head+tag+`<div class="qcard"><h2 class="q">${J.esc(truth(ph.n)[0]).replace('___',`<span style="background:#ffe14d;padding:0 6px;border-radius:6px">${J.esc(truth(ph.n)[1])}</span>`)}</h2><p class="info">${J.esc(truth(ph.n)[2])}</p></div>
+  return head+tag+`<div class="qcard"><h2 class="q">${J.esc(truth(ph.n)[0]).replace('___',`<span style="background:var(--acc);color:#fff;padding:0 6px;border-radius:6px">${J.esc(truth(ph.n)[1])}</span>`)}</h2><p class="info">${J.esc(truth(ph.n)[2])}</p></div>
 <div class="list">${sorted.map(o=>{const vs=byKey(o.key);return `<div class="opt-rev ${o.truth?'true':''}"><b class="t">${J.esc(o.text)}${o.truth?'<span class="stamp">Vrai</span>':''}</b>
 <span class="meta">${o.truth?'La vraie réponse':`Mensonge de ${o.authors.map(a=>J.esc(Room.name(a))).join(' et ')}`} · ${vs.length?(o.truth?'Trouvée par ':'A piégé ')+vs.map(v=>J.esc(Room.name(v))).join(', '):(o.truth?'Personne ne l\'a trouvée':'N\'a piégé personne')}</span></div>`}).join('')}</div>
 <h2 style="margin-top:24px">Scores</h2>${scoreList(t.tot,pts)}

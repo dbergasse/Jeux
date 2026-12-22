@@ -14,8 +14,19 @@ const J = (() => {
   const sshuffle = (a, seed) => shuffle(a, rng(seed));
   const pick = (pool, n, used) => { const fresh = pool.map((_, i) => i).filter(i => !used.includes(i)); const src = fresh.length >= n ? fresh : pool.map((_, i) => i); return shuffle(src).slice(0, n) };
   const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v) } catch (e) { return d } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) { } } };
-  const COLORS = ['#e63946', '#2541ff', '#12a150', '#f29e0c', '#d6398f', '#0aa2c0', '#7c4dff', '#a0612f', '#6b8e00', '#ff6f59', '#3a86ff', '#444'];
-  const av = (i, name, s = 32) => `<span class="av" style="width:${s}px;height:${s}px;font-size:${Math.round(s * .45)}px;background:${COLORS[i % COLORS.length]}">${esc((name || '?').trim().charAt(0).toUpperCase())}</span>`;
+  // pions-visages, les mêmes que dans « Le jury a parlé »
+  const COLORS = ['#ff4f3a', '#2541ff', '#12a150', '#ff9f1c', '#e0368a', '#00a3c4', '#8a4dff', '#8b5a3c', '#c7b800', '#ff7eb6', '#5b3df5', '#1d8f6a'];
+  const K = '#1d1a16';
+  const EYES = [
+    `<circle cx="14" cy="17" r="2.6" fill="${K}"/><circle cx="26" cy="17" r="2.6" fill="${K}"/>`,
+    `<circle cx="14" cy="17" r="4.6" fill="#fff"/><circle cx="26" cy="17" r="4.6" fill="#fff"/><circle cx="15.3" cy="18" r="2" fill="${K}"/><circle cx="27.3" cy="18" r="2" fill="${K}"/>`,
+    `<path d="M10 17q4 3 8 0M22 17q4 3 8 0" stroke="${K}" stroke-width="2.3" fill="none" stroke-linecap="round"/>`,
+    `<circle cx="14" cy="17" r="4.6" fill="#fff" stroke="${K}" stroke-width="2"/><circle cx="26" cy="17" r="4.6" fill="#fff" stroke="${K}" stroke-width="2"/><path d="M18.6 17h2.8" stroke="${K}" stroke-width="2"/><circle cx="14" cy="17.5" r="1.7" fill="${K}"/><circle cx="26" cy="17.5" r="1.7" fill="${K}"/>`];
+  const MOUTH = [
+    `<path d="M14 25q6 5 12 0" stroke="${K}" stroke-width="2.3" fill="none" stroke-linecap="round"/>`,
+    `<ellipse cx="20" cy="27" rx="3" ry="3.4" fill="${K}"/>`,
+    `<path d="M13 24.5h14q-1.5 6.5-7 6.5t-7-6.5z" fill="${K}"/>`];
+  const av = (i, name, s = 32) => `<svg class="av" width="${s}" height="${s}" viewBox="0 0 40 40" role="img" aria-label="${esc(name || '')}"><circle cx="20" cy="20" r="18" fill="${COLORS[i % COLORS.length]}" stroke="var(--line)" stroke-width="2.5"/><path d="M9 12a13 13 0 0 1 9-6" stroke="#fff" stroke-opacity=".55" stroke-width="2.5" fill="none" stroke-linecap="round"/>${EYES[i % 4]}${MOUTH[i % 3]}</svg>`;
   return { esc, norm, lev, close, rng, shuffle, sshuffle, pick, ls, COLORS, av };
 })();
 

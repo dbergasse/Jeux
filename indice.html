@@ -7,23 +7,22 @@
 <meta name="claude:search" content="Juste un indice est un jeu coopératif en ligne : un joueur doit deviner un mot secret, les autres lui écrivent chacun un indice d'un seul mot sur leur téléphone. Les indices identiques s'annulent automatiquement, les autres sont vérifiés puis montrés au devineur. Parties par code à 4 lettres, bleu ciel et orange, avec post-it et ampoule.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="commun.css">
 <style>
-:root{color-scheme:light;--bg:#45c4f0;--ink:#0b1d2a;--card:#ffffff;--cink:#0b1d2a;--acc:#ff8c1a;--acci:#0b1d2a;--line:#0b1d2a;--mute:#0f3850;--cmute:#4a5f6c;--tf:"Baloo 2",Nunito,sans-serif}
-h1,h2,h3,.big,.code,.score-row .rk,.score-row .pts{font-weight:800}
-.secret{background:#fff35c;color:#0b1d2a;border:3px solid var(--line);border-radius:6px;box-shadow:6px 6px 0 var(--line);padding:22px 16px;text-align:center;transform:rotate(-1.5deg);margin:6px 4px 18px}
-.secret small{display:block;font-weight:800;color:#5c5200}
-.secret b{display:block;font:clamp(40px,11vw,64px)/1.05 var(--tf);font-weight:800;overflow-wrap:anywhere}
+:root{--acc:#00a3c4;--tint:light-dark(#d2f3fa,#123a42)}
+.secret{background:var(--card);color:var(--cink);border:3px solid var(--line);border-radius:18px;box-shadow:6px 6px 0 var(--line);padding:22px 16px;text-align:center;transform:rotate(-1.5deg);margin:6px 4px 18px}
+.secret small{display:block;font-weight:800;color:var(--cmute)}
+.secret b{display:block;font:clamp(40px,11vw,64px)/1.05 var(--tf);color:var(--acc);overflow-wrap:anywhere}
 .notes{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0}
-.note{background:#fff35c;color:#0b1d2a;border:3px solid var(--line);border-radius:4px;box-shadow:4px 4px 0 var(--line);padding:10px 12px;min-width:8em;text-align:center}
+.note{background:#fffaf0;color:#1d1a16;border:3px solid var(--line);border-radius:4px;box-shadow:4px 4px 0 var(--line);padding:10px 12px;min-width:8em;text-align:center}
 .note:nth-child(3n+1){transform:rotate(-2deg);background:#ffd1e6}.note:nth-child(3n+2){transform:rotate(1.5deg);background:#c9f5d4}
-.note b{display:block;font:26px/1.1 var(--tf);font-weight:800;overflow-wrap:anywhere}
-.note small{display:block;font-size:13px;font-weight:700;color:#4a5f6c}
+.note b{display:block;font:26px/1.1 var(--tf);overflow-wrap:anywhere}
+.note small{display:block;font-size:13px;font-weight:700;color:#5a5142}
 .note.out{opacity:.45;text-decoration:line-through;transform:none}
 .note button{margin-top:6px;min-height:36px;border:2px solid var(--line);border-radius:8px;background:#fff;font-weight:800;font-size:13px;padding:0 8px}
-.scorebig{font:clamp(70px,18vw,120px)/1 var(--tf);font-weight:800;text-align:center}
-.ok{background:#c9f5d4}.ko{background:#ffd1d1}
+.scorebig{font:clamp(70px,18vw,120px)/1 var(--tf);text-align:center}
+.ok{background:#c9f5d4;color:#1d1a16}.ko{background:#ffd1d1;color:#1d1a16}
 </style>
 </head>
 <body>
@@ -38,12 +37,12 @@ const G={
   size:WORDS.length,id:'indice',name:'Juste un indice',min:3,
   tagline:'Un seul mot chacun pour faire deviner le mot secret… mais si deux indices sont identiques, ils s\'annulent. Tout le monde joue dans la même équipe.',
   art:`<svg viewBox="0 0 340 230" role="img" aria-label="Une ampoule allumée entourée de post-it colorés">
-<g transform="rotate(-8 70 70)"><rect x="22" y="30" width="96" height="80" fill="#0b1d2a" transform="translate(6 6)"/><rect x="22" y="30" width="96" height="80" fill="#fff35c" stroke="#0b1d2a" stroke-width="5"/><text x="70" y="80" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="24" fill="#0b1d2a">Lune ?</text></g>
-<g transform="rotate(7 270 80)"><rect x="222" y="40" width="96" height="80" fill="#0b1d2a" transform="translate(6 6)"/><rect x="222" y="40" width="96" height="80" fill="#ffd1e6" stroke="#0b1d2a" stroke-width="5"/><text x="270" y="90" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="24" fill="#0b1d2a">Fusée</text></g>
-<g transform="rotate(-4 270 180)"><rect x="226" y="146" width="96" height="70" fill="#0b1d2a" transform="translate(6 6)"/><rect x="226" y="146" width="96" height="70" fill="#c9f5d4" stroke="#0b1d2a" stroke-width="5"/><text x="274" y="190" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="22" fill="#0b1d2a" text-decoration="line-through">Ciel</text></g>
-<path d="M146 30l-6-18M194 30l6-18M120 52l-16-10M220 52l16-10" stroke="#fff35c" stroke-width="7" stroke-linecap="round"/>
+<g transform="rotate(-8 70 70)"><rect x="22" y="30" width="96" height="80" fill="#0b1d2a" transform="translate(6 6)"/><rect x="22" y="30" width="96" height="80" fill="#fffaf0" stroke="#0b1d2a" stroke-width="5"/><text x="70" y="80" text-anchor="middle" font-family="Lilita One,Impact" font-size="24" fill="#0b1d2a">Lune ?</text></g>
+<g transform="rotate(7 270 80)"><rect x="222" y="40" width="96" height="80" fill="#0b1d2a" transform="translate(6 6)"/><rect x="222" y="40" width="96" height="80" fill="#ffd1e6" stroke="#0b1d2a" stroke-width="5"/><text x="270" y="90" text-anchor="middle" font-family="Lilita One,Impact" font-size="24" fill="#0b1d2a">Fusée</text></g>
+<g transform="rotate(-4 270 180)"><rect x="226" y="146" width="96" height="70" fill="#0b1d2a" transform="translate(6 6)"/><rect x="226" y="146" width="96" height="70" fill="#c9f5d4" stroke="#0b1d2a" stroke-width="5"/><text x="274" y="190" text-anchor="middle" font-family="Lilita One,Impact" font-size="22" fill="#0b1d2a" text-decoration="line-through">Ciel</text></g>
+<path d="M146 30l-6-18M194 30l6-18M120 52l-16-10M220 52l16-10" stroke="#1d1a16" stroke-width="7" stroke-linecap="round"/>
 <path d="M170 34a56 56 0 0 0-32 102c8 6 10 14 10 22h44c0-8 2-16 10-22a56 56 0 0 0-32-102z" fill="#0b1d2a" transform="translate(7 7)"/>
-<path d="M170 34a56 56 0 0 0-32 102c8 6 10 14 10 22h44c0-8 2-16 10-22a56 56 0 0 0-32-102z" fill="#ff8c1a" stroke="#0b1d2a" stroke-width="5"/>
+<path d="M170 34a56 56 0 0 0-32 102c8 6 10 14 10 22h44c0-8 2-16 10-22a56 56 0 0 0-32-102z" fill="#00a3c4" stroke="#0b1d2a" stroke-width="5"/>
 <path d="M142 74q6-22 30-26" stroke="#fff" stroke-opacity=".7" stroke-width="7" fill="none" stroke-linecap="round"/>
 <rect x="146" y="162" width="48" height="14" rx="4" fill="#cfd8dc" stroke="#0b1d2a" stroke-width="4"/><rect x="150" y="178" width="40" height="14" rx="4" fill="#cfd8dc" stroke="#0b1d2a" stroke-width="4"/>
 </svg>`,
