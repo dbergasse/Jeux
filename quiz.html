@@ -153,6 +153,17 @@ async function loadAll(){
   try{ALL=(await DB.get("quiz/results"))||{};allErr=false}catch(e){allErr=true}
 }
 const levelRows=L=>Object.values((ALL||{})["L"+L]||{}).filter(r=>r&&typeof r.score==="number");
+// score d'un niveau pour ce prénom : celui du téléphone, sinon celui enregistré dans la base (joué sur un autre appareil)
+const myScore=L=>{const m=mine()[L];if(m)return m;const n=me();if(!n||!ALL)return null;return levelRows(L).find(r=>DB.key(r.name)===DB.key(n))||null};
+// envoie dans la base les scores déjà joués sur ce téléphone (avant l'arrivée de la base, ou hors connexion)
+async function syncMine(){
+  if(!DB.ok()||!ALL)return;
+  const m=mine();let n=0;
+  for(const L in m){const r=m[L];if(!r||!r.name)continue;
+    if(levelRows(L).some(x=>DB.key(x.name)===DB.key(r.name)))continue;
+    try{await pushResult(+L,{name:clean(r.name),score:r.score,time:r.time});n++}catch(e){}}
+  if(n)await loadAll();
+}
 async function pushResult(L,r){
   const path=`quiz/results/L${L}/${DB.key(r.name)}`;
   const cur=await DB.get(path);
@@ -183,13 +194,13 @@ function renderHome(){
   const m=mine();
   $("nodb").classList.toggle("hide",DB.ok()&&!allErr);
   $("nodb").textContent=!DB.ok()?"La base de données n'est pas encore configurée : tes scores restent sur ce téléphone.":"Impossible de joindre la base de données pour l'instant : tes scores seront envoyés plus tard.";
-  $("levels").innerHTML=Array.from({length:NLV},(_,i)=>{const L=i+1,r=m[L],n=levelRows(L).length;
+  $("levels").innerHTML=Array.from({length:NLV},(_,i)=>{const L=i+1,r=myScore(L),n=levelRows(L).length;
     return `<button class="lvl ${r?"done":""}" data-l="${L}"><b>Niveau</b><strong>${L}</strong>${n?`<em>${n} joueur${n>1?"s":""}</em>`:""}<small>${r?`Ton score : ${r.score}/10 · ${fmt(r.time)}`:"Pas encore joué"}</small></button>`}).join("");
   drawTable();
 }
 $("levels").onclick=e=>{const b=e.target.closest("button");if(b)startLevel(+b.dataset.l)};
 $("pname").value=store.get("tdt-name","");
-$("pname").addEventListener("input",()=>store.set("tdt-name",clean($("pname").value)));
+$("pname").addEventListener("input",()=>{store.set("tdt-name",clean($("pname").value));if(S&&S.phase==="home")renderHome()});
 
 function startLevel(L){
   if(!me()){$("pname").focus();$("pname").placeholder="Écris ton prénom d'abord";return}
@@ -226,7 +237,8 @@ function renderPlay(){
     S.i++;S.picked=null;S.half=false;S.shownAt=Date.now();show();window.scrollTo(0,0)}}
 }
 async function finish(){
-  const score=S.answers.filter(Boolean).length,m=mine(),first=!m[S.L];
+  const score=S.answers.filter(Boolean).length,m=mine(),prev=myScore(S.L),first=!prev;
+  if(prev&&!m[S.L]){m[S.L]={score:prev.score,time:prev.time,name:prev.name};store.set("tdt-mine",m)}
   const r={score,time:S.time,name:me()};
   if(first){m[S.L]=r;store.set("tdt-mine",m)}
   S.phase="end";S.score=score;S.first=first;S.save=DB.ok()?(first?"saving":"old"):"nodb";show();window.scrollTo(0,0);
@@ -291,10 +303,26 @@ function renderCmp(){
     <div class="board" style="max-width:none">${body}</div>
     ${played.length&&view==="all"?`<p class="hint">Niveaux déjà joués : ${played.join(", ")}.</p>`:""}
     <p class="hint">À score égal, le plus rapide passe devant.</p>
+    ${DB.ok()?`<details style="margin-top:18px"${S.imp?" open":""}><summary style="font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:center">Importer d'anciens résultats</summary>
+      <p class="hint">Colle les messages « Tour de table · Niveau… » échangés avec l'ancienne version du jeu (un ou plusieurs à la fois). Ils rejoignent les classements ; un score déjà enregistré pour ce prénom et ce niveau n'est pas remplacé.</p>
+      <textarea id="paste" style="width:100%;min-height:120px;border:3px solid var(--line);border-radius:14px;padding:12px;background:var(--soft);font-size:16px" placeholder="Tour de table · Niveau 1 · Léa : 7/10 en 1 min 52 s&#10;[TDT:1:7:112:Léa]"></textarea>
+      <div class="row" style="justify-content:flex-start;margin-top:10px"><button class="btn main" id="imp-go">Importer</button></div>
+      <p class="hint" id="imp-msg">${S.impMsg?esc(S.impMsg):""}</p></details>`:""}
   </div>`;
   $("tab-all").onclick=()=>{S.view="all";show()};
   $("tab-lvl").onchange=e=>{if(e.target.value){S.view=e.target.value;show()}};
   $("refresh").onclick=async()=>{ALL=null;show();await loadAll();show()};
+  if($("imp-go"))$("imp-go").onclick=async()=>{
+    const re=/\[TDT:(\d+):(\d+):(\d+):([^\]]*)\]/g;let m,add=0,skip=0,bad=0;const txt=$("paste").value;
+    $("imp-go").disabled=true;
+    while((m=re.exec(txt))){
+      const L=+m[1],r={score:Math.min(10,+m[2]),time:+m[3],name:clean(m[4])};
+      if(L<1||L>NLV||!r.name){bad++;continue}
+      try{(await pushResult(L,r))==="saved"?add++:skip++}catch(e){bad++}
+    }
+    S.imp=true;S.impMsg=add+skip+bad===0?"Aucun résultat reconnu : colle bien le message entier, avec la ligne entre crochets.":`${add} résultat${add>1?"s":""} importé${add>1?"s":""}${skip?`, ${skip} déjà présent${skip>1?"s":""}`:""}${bad?`, ${bad} illisible${bad>1?"s":""} ou non envoyé${bad>1?"s":""}`:""}.`;
+    await loadAll();show();
+  };
 }
 async function openCmp(view){S={phase:"cmp",view:view||"all"};show();window.scrollTo(0,0);await loadAll();if(S.phase==="cmp")show()}
 $("go-cmp").onclick=()=>openCmp("all");
@@ -308,7 +336,7 @@ function show(){
 }
 function boot(d){
   S=d&&d.phase?d:{phase:"home"};if(S.phase==="play")S.shownAt=Date.now();if(S.phase==="end"&&S.save==="saving")S.save="saved";show();
-  flushPending().then(loadAll).then(()=>{if(S.phase!=="play")show()});
+  flushPending().then(loadAll).then(syncMine).then(()=>{if(S.phase!=="play")show()});
 }
 const hot=window.claude?.hot;
 if(hot){hot.snapshot(()=>S);hot.ready?hot.ready(boot):boot(hot.data)}else boot(null);

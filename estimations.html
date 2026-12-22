@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estimations</title>
+<meta name="claude:search" content="Estimations est un jeu en ligne où chacun, sur son téléphone, donne un nombre en réponse à une question chiffrée : hauteur d'une tour, année d'un événement, distance… Les réponses sont placées sur une règle graduée et les plus proches de la vérité marquent des points. Parties par code à 4 lettres, orange vif et bleu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="commun.css">
+<style>
+:root{color-scheme:light;--bg:#ff8a3d;--ink:#1a1410;--card:#fffaf3;--cink:#1a1410;--acc:#2541ff;--acci:#fff;--line:#1a1410;--mute:#4a2a10;--cmute:#6b5a4a;--tf:"Archivo Black",Impact,sans-serif}
+.unit{font-weight:800;align-self:center;padding:0 4px}
+.ruler{position:relative;height:118px;margin:26px 6px 8px;background:var(--card);border:3px solid var(--line);border-radius:12px;box-shadow:5px 5px 0 var(--line);overflow:visible}
+.ruler .ticks{position:absolute;left:0;right:0;bottom:0;height:22px;background:repeating-linear-gradient(90deg,var(--line) 0 2px,transparent 2px 10%);opacity:.35}
+.mk{position:absolute;top:10px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px}
+.mk .av{width:28px;height:28px;font-size:13px}
+.mk i{width:3px;height:40px;background:var(--line);border-radius:2px}
+.mk.truth{top:-18px;z-index:2}
+.mk.truth b{background:var(--acc);color:#fff;border:3px solid var(--line);border-radius:8px;padding:2px 8px;font:14px var(--tf);white-space:nowrap}
+.mk.truth i{height:86px;background:var(--acc);width:4px}
+.mk.truth.r{transform:translateX(calc(-100% + 2px));align-items:flex-end}
+.mk.truth.l{transform:translateX(-2px);align-items:flex-start}
+.ruler .ends{position:absolute;bottom:-26px;left:0;right:0;display:flex;justify-content:space-between;font-weight:800;font-size:13px;color:var(--mute)}
+.answer{font:clamp(36px,10vw,56px)/1 var(--tf);text-align:center;margin:6px 0}
+.row-res{display:grid;grid-template-columns:2em minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 12px;border:3px solid var(--line);border-radius:14px;background:var(--card);color:var(--cink);font-weight:800}
+.row-res .d{font-size:13px;color:var(--cmute)}
+.row-res .p{font:20px var(--tf);color:#12804a;min-width:2.2em;text-align:right}
+.info{font-weight:700}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="db.js"></script>
+<script src="room.js"></script>
+<script>
+{
+// [question, réponse, unité, anecdote]
+const BANK=[
+["Quelle est la hauteur de la tour Eiffel, antennes comprises ?",330,"m","Elle a gagné 6 m en 2022 avec une nouvelle antenne."],
+["Combien de marches faut-il gravir pour atteindre le sommet de la tour Eiffel ?",1665,"marches","Le public ne peut en emprunter que 674, jusqu'au deuxième étage."],
+["Quelle est l'altitude du Cervin ?",4478,"m","Sa première ascension, en 1865, s'est terminée par un drame."],
+["En quelle année le Cervin a-t-il été gravi pour la première fois ?",1865,"","L'expédition d'Edward Whymper : quatre alpinistes sont morts à la descente."],
+["Quelle est l'altitude du mont Blanc (mesure de 2021) ?",4806,"m","Mesuré à 4 805,59 m : son sommet de glace varie d'une année à l'autre."],
+["Quelle est l'altitude de l'Everest ?",8849,"m","Valeur officielle établie en 2020 par la Chine et le Népal."],
+["Quelle est la superficie du Léman ?",580,"km²","C'est le plus grand lac d'Europe occidentale."],
+["Quelle est la profondeur maximale du Léman ?",310,"m","Elle se trouve au large d'Évian et de Lausanne."],
+["Quelle est la distance moyenne entre la Terre et la Lune ?",384400,"km","Elle s'éloigne de nous d'environ 3,8 cm par an."],
+["Quelle est la vitesse de la lumière dans le vide ?",299792,"km/s","Exactement 299 792,458 km/s, par définition du mètre."],
+["En quelle année date le pacte fondateur de la Confédération suisse ?",1291,"","Signé début août par Uri, Schwytz et Unterwald."],
+["Quelle est la hauteur de la statue de la Liberté, socle compris ?",93,"m","La statue seule mesure 46 m."],
+["Quelle est la longueur totale de la Grande Muraille de Chine, toutes sections comprises ?",21196,"km","Selon le relevé officiel chinois publié en 2012."],
+["Combien de pays sont membres de l'ONU ?",193,"pays","Le dernier admis est le Soudan du Sud, en 2011."],
+["En quelle année le premier iPhone a-t-il été présenté ?",2007,"","Par Steve Jobs, le 9 janvier, à San Francisco."],
+["Quel est le diamètre de la Terre à l'équateur ?",12756,"km","Elle est légèrement aplatie aux pôles."],
+["Quelle est la température à la surface du Soleil ?",5500,"°C","Environ 5 500 °C, mais plus d'un million de degrés dans sa couronne."],
+["Combien de dents compte un adulte, dents de sagesse comprises ?",32,"dents","Un enfant n'a que 20 dents de lait."],
+["Quelle est la longueur du Rhin ?",1233,"km","Il naît dans les Grisons et se jette dans la mer du Nord."],
+["Quelle est la hauteur de la Burj Khalifa, à Dubaï ?",828,"m","La plus haute tour du monde depuis 2010."],
+["Quel est l'âge de l'Univers, en milliards d'années ?",13.8,"milliards d'années","Estimé à partir du rayonnement fossile."],
+["Combien de kilomètres mesure exactement un marathon ?",42.195,"km","Distance fixée aux JO de Londres en 1908."],
+["En quelle année le mur de Berlin est-il tombé ?",1989,"","Le 9 novembre, au soir."],
+["Quelle est la profondeur du point le plus bas de la fosse des Mariannes ?",10935,"m","Environ 10 935 m au Challenger Deep, selon les mesures récentes."],
+["Combien de kilomètres mesure le tunnel ferroviaire de base du Saint-Gothard ?",57,"km","Inauguré en 2016, c'est le plus long tunnel ferroviaire du monde."],
+["En quelle année a eu lieu la première Coupe du monde de football ?",1930,"","En Uruguay, qui l'a remportée."],
+["Combien y a-t-il de minutes dans une semaine ?",10080,"minutes","7 × 24 × 60."],
+["Combien y a-t-il de secondes dans une journée ?",86400,"secondes","24 × 60 × 60."],
+["Quelle est la hauteur de la flèche de la cathédrale de Strasbourg ?",142,"m","Elle a été le plus haut édifice du monde de 1647 à 1874."],
+["En quelle année environ Gutenberg imprime-t-il sa Bible ?",1455,"","Vers 1455, à Mayence ; il en subsiste moins de 50 exemplaires."],
+["Combien de Coupes du monde de football le Brésil a-t-il gagnées ?",5,"","1958, 1962, 1970, 1994 et 2002."],
+["En quelle année est né Mozart ?",1756,"","À Salzbourg, le 27 janvier."],
+["Quelle est la superficie de la Suisse ?",41285,"km²","Environ 41 285 km², dont près d'un quart d'improductif (roches, glaciers, lacs)."],
+["Quelle était la hauteur d'origine de la pyramide de Khéops ?",146,"m","Elle a perdu une dizaine de mètres avec son revêtement."],
+["Quelle distance sépare Paris et Genève à vol d'oiseau ?",410,"km","Environ 410 km ; le TGV met un peu plus de 3 heures."],
+["En quelle année a eu lieu le premier Tour de France ?",1903,"","Remporté par Maurice Garin."],
+["Combien pèse en moyenne un cerveau humain adulte ?",1400,"g","Environ 1,3 à 1,4 kg, soit 2 % du poids du corps."],
+["Quelle est la longueur de la Seine ?",777,"km","Elle naît sur le plateau de Langres."],
+["Combien de tours de piste faut-il courir pour un 10 000 m ?",25,"tours","Un tour de piste d'athlétisme mesure 400 m."],
+["Quelle est la hauteur des chutes du Rhin, à Schaffhouse ?",23,"m","Ce sont les plus puissantes chutes d'Europe."],
+["En quelle année les Suissesses ont-elles obtenu le droit de vote au niveau fédéral ?",1971,"","Le dernier canton, Appenzell Rhodes-Intérieures, a dû s'y plier en 1990."],
+["Combien de cordes possède une harpe de concert ?",47,"cordes","Sept pédales permettent de changer leurs notes."],
+["Quelle est la circonférence de la Terre à l'équateur ?",40075,"km","Le mètre a d'abord été défini à partir de la taille de la Terre."],
+["En quelle année le Rubik's Cube a-t-il été inventé ?",1974,"","Par le Hongrois Ernő Rubik, professeur d'architecture."],
+["Combien d'habitants compte la Terre, en milliards (2024) ?",8.1,"milliards","Le cap des 8 milliards a été franchi fin 2022."],
+["Quelle est la hauteur du jet d'eau de Genève ?",140,"m","L'eau sort à environ 200 km/h."],
+["Quelle est la vitesse du son dans l'air à 20 °C ?",343,"m/s","Soit environ 1 235 km/h."],
+["En quelle année le Titanic a-t-il coulé ?",1912,"","Dans la nuit du 14 au 15 avril, lors de son voyage inaugural."],
+["Combien d'éléments compte le tableau périodique ?",118,"éléments","Le dernier à avoir été nommé est l'oganesson."],
+["Quelle est la distance moyenne entre la Terre et le Soleil, en millions de km ?",150,"millions de km","Environ 149,6 millions de km : c'est l'unité astronomique."],
+["Quelle est l'altitude de la gare du Jungfraujoch ?",3454,"m","C'est la gare la plus haute d'Europe."],
+["En quelle année la Suisse est-elle devenue membre de l'ONU ?",2002,"","Après une votation populaire acceptée à 54,6 %."],
+["Combien d'os compte une main humaine, poignet compris ?",27,"os","Plus d'un quart des os du corps se trouvent dans les mains."],
+["Combien de langues sont parlées dans le monde aujourd'hui ?",7000,"langues","Environ 7 000, dont près de la moitié menacées de disparaître."],
+["Combien de jetons compte un jeu de Scrabble en français ?",102,"jetons","Dont deux jokers blancs."],
+["Combien de cartes compte un jeu de tarot ?",78,"cartes","56 cartes de couleur, 21 atouts et l'Excuse."],
+["Combien de fois le cœur bat-il environ en une journée ?",100000,"battements","Environ 100 000 battements, soit près de 2,5 milliards dans une vie."],
+["Combien de muscles compte environ le corps humain ?",600,"muscles","Plus de 600, selon la façon de les compter."],
+["En quelle année la Bastille a-t-elle été prise ?",1789,"","Le 14 juillet ; elle ne comptait alors que sept prisonniers."]
+];
+const COUNTS=[5,8,12];
+const fmt=v=>{const r=Math.round(v*1000)/1000;return r.toLocaleString('fr-FR',{maximumFractionDigits:3}).replace(/\u202f/g,' ')};
+const isYear=q=>q[2]===''&&q[1]>1000&&q[1]<2100;
+const show=(q,v)=>isYear(q)?String(Math.round(v)):fmt(v);
+const su=(q,v)=>show(q,v)+(q[2]?' '+q[2]:'');
+const G={
+  size:BANK.length,id:'estim',name:'Estimations',min:2,
+  tagline:'Combien de marches compte la tour Eiffel ? Chacun donne son estimation, puis on découvre qui est passé le plus près.',
+  art:`<svg viewBox="0 0 340 230" role="img" aria-label="Une règle graduée, un point d'interrogation et un mètre ruban">
+<rect x="20" y="132" width="300" height="56" rx="8" fill="#1a1410" transform="translate(7 7)"/>
+<rect x="20" y="132" width="300" height="56" rx="8" fill="#ffd23f" stroke="#1a1410" stroke-width="5"/>
+${Array.from({length:15},(_,i)=>`<path d="M${40+i*20} 132v${i%5===0?26:14}" stroke="#1a1410" stroke-width="4"/>`).join('')}
+<text x="40" y="180" font-family="Archivo Black,Impact" font-size="16" fill="#1a1410" text-anchor="middle">0</text><text x="140" y="180" font-family="Archivo Black,Impact" font-size="16" fill="#1a1410" text-anchor="middle">?</text><text x="240" y="180" font-family="Archivo Black,Impact" font-size="16" fill="#1a1410" text-anchor="middle">1000</text>
+<path d="M196 120V34" stroke="#2541ff" stroke-width="7" stroke-linecap="round"/><path d="M196 34l-14 18h28z" fill="#2541ff" stroke="#1a1410" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="104" cy="78" r="40" fill="#1a1410" transform="translate(6 6)"/><circle cx="104" cy="78" r="40" fill="#fffaf3" stroke="#1a1410" stroke-width="5"/>
+<text x="104" y="96" text-anchor="middle" font-family="Archivo Black,Impact" font-size="52" fill="#2541ff">?</text>
+<circle cx="268" cy="70" r="30" fill="#1a1410" transform="translate(6 6)"/><circle cx="268" cy="70" r="30" fill="#fffaf3" stroke="#1a1410" stroke-width="5"/><text x="268" y="80" text-anchor="middle" font-family="Archivo Black,Impact" font-size="26" fill="#1a1410">≈</text>
+</svg>`,
+  how:[['Estime','Une question chiffrée s\'affiche. Chacun tape son estimation sur son téléphone, sans voir celles des autres.'],['Compare','Toutes les réponses apparaissent sur une règle, avec la bonne valeur.'],['Marque','Le plus proche gagne 3 points, le deuxième 2, le troisième 1. Une réponse exacte rapporte 3 points de bonus.']],
+  defaults:{n:8},
+  options:c=>`<div class="opt"><div><b>Questions</b><small>Moins d'une minute chacune</small></div><div class="seg">${COUNTS.map(v=>`<button type="button" data-sh="cfg" data-k="n" data-v="${v}" class="${c.n===v?'on':''}">${v}</button>`).join('')}</div></div>`,
+  cfgText:c=>`${c.n} questions · 2 joueurs minimum`,
+  plan(c,order,used){const qs=J.pick(BANK,c.n,used);return{order,qs,n:qs.length,used:qs}},
+  key(){return phase().ph+Room.d.cur},
+  render,act
+};
+const R=n=>((Room.d.r||{})['r'+n])||{};
+const Q=n=>BANK[Room.d.plan.qs[n]];
+function phase(){
+  const d=Room.d,p=d.plan,n=d.cur||0;
+  if(n>=p.n)return{ph:'end',n};
+  const r=R(n),a=r.a||{},order=p.order,done=new Set(order.filter(x=>a[x]!=null));
+  if(!r.fz1&&done.size<order.length)return{ph:'answer',n,r,order,done};
+  return{ph:'reveal',n,r,order};
+}
+function results(n){
+  const r=R(n),q=Q(n),keep=new Set(r.fz1||Room.d.plan.order);
+  const rows=Object.entries(r.a||{}).filter(([p,v])=>keep.has(p)&&typeof v==='number').map(([pid,v])=>({pid,v,e:Math.abs(v-q[1])}));
+  rows.sort((x,y)=>x.e-y.e);
+  const distinct=[...new Set(rows.map(x=>x.e))];
+  rows.forEach(x=>{const rk=distinct.indexOf(x.e);x.rk=rk+1;x.exact=x.e<1e-9;x.pts=(rk<3?3-rk:0)+(x.exact?3:0)});
+  return rows;
+}
+function totals(upto){const t={};Room.d.plan.order.forEach(p=>t[p]=0);for(let n=0;n<upto;n++)results(n).forEach(x=>{if(x.pid in t)t[x.pid]+=x.pts});return t}
+const W=(pid,s=24)=>`<span class="who">${J.av(Room.idx(pid),Room.name(pid),s)}${J.esc(Room.name(pid))}</span>`;
+function scoreList(tot,plus){
+  const order=Object.keys(tot).sort((a,b)=>tot[b]-tot[a]);let rk=0,prev=null;
+  return `<div class="score-list">${order.map((p,i)=>{if(tot[p]!==prev){rk=i+1;prev=tot[p]}return `<div class="score-row ${p===Room.pid?'me':''}"><span class="rk">${rk}</span>${W(p)}<span class="pts">${tot[p]}${plus&&plus[p]?`<span class="plus">+${plus[p]}</span>`:''}</span></div>`}).join('')}</div>`;
+}
+function ruler(q,rows){
+  const vals=[q[1],...rows.map(x=>x.v)];let lo=Math.min(...vals),hi=Math.max(...vals);
+  if(hi===lo){lo-=Math.abs(lo)*.1+1;hi+=Math.abs(hi)*.1+1}
+  const pad=(hi-lo)*.08;lo-=pad;hi+=pad;
+  const pos=v=>((v-lo)/(hi-lo)*100).toFixed(2);
+  return `<div class="ruler"><div class="ticks"></div>
+${rows.map((x,i)=>`<div class="mk" style="left:${pos(x.v)}%;top:${10+(i%3)*14}px">${J.av(Room.idx(x.pid),Room.name(x.pid),28)}<i></i></div>`).join('')}
+<div class="mk truth ${pos(q[1])>78?'r':pos(q[1])<22?'l':''}" style="left:${pos(q[1])}%"><b>${show(q,q[1])}</b><i></i></div>
+<div class="ends"><span>${show(q,lo+pad)}</span><span>${show(q,hi-pad)}</span></div></div>`;
+}
+function parse(s){
+  const t=String(s).replace(/[\s'’\u202f\u00a0]/g,'').replace(',','.');
+  if(!/^-?\d+(\.\d+)?$/.test(t))return NaN;return parseFloat(t);
+}
+function render(){
+  const ph=phase(),d=Room.d,p=d.plan,me=Room.pid,inGame=p.order.includes(me);
+  const head=`${Shell.top()}<section class="band screen"><div class="narrow">`;
+  const foot=`${Shell.err?`<p class="err">${J.esc(Shell.err)}</p>`:''}</div></section>`;
+  if(ph.ph==='end'){
+    const t=totals(p.n);
+    let close=null;
+    for(let n=0;n<p.n;n++){const r=results(n)[0];if(r){const q=Q(n),rel=isYear(q)?r.e/100:r.e/Math.max(1e-9,Math.abs(q[1]));if(!close||rel<close.rel)close={rel,pid:r.pid,n,v:r.v}}}
+    return head+`<h2 class="q center">Classement final</h2>${scoreList(t)}
+${close?`<div class="card" style="margin-top:20px"><h3>Le coup de génie</h3><p>L'estimation la plus proche de la partie : ${W(close.pid)} a répondu ${J.esc(su(Q(close.n),close.v))} à « ${J.esc(Q(close.n)[0])} ». Réponse : ${J.esc(su(Q(close.n),Q(close.n)[1]))}.</p></div>`:''}
+${Room.isHost()?`<button class="big" data-sh="restart">Rejouer avec de nouvelles questions</button><button class="ghost wide" data-sh="lobby">Retour au salon (pour ajouter des joueurs)</button>`:`<p class="banner" style="margin-top:18px">${J.esc(Room.name(d.host))} peut relancer une partie.</p>`}`+foot;
+  }
+  const q=Q(ph.n),tag=`<p class="kick">Question ${ph.n+1} sur ${p.n}</p>`;
+  if(ph.ph==='answer'){
+    const mine=(ph.r.a||{})[me];
+    if(!inGame)return head+tag+`<h2 class="q">${J.esc(q[0])}</h2><p class="banner">Tu as rejoint en cours de partie : tu joueras à la prochaine.</p>`+foot;
+    if(mine!=null)return head+tag+`<h2 class="q">${J.esc(q[0])}</h2><p style="font-weight:800">Ta réponse : ${J.esc(su(q,mine))}. On attend les autres…</p>${Shell.wait(ph.order,ph.done,`r/r${ph.n}/fz1`)}`+foot;
+    return head+tag+`<h2 class="q">${J.esc(q[0])}</h2>
+<form data-act="ans"><label class="field"><span>Ton estimation</span><div class="form-row"><input class="input" id="est-${ph.n}" inputmode="decimal" maxlength="16" autocomplete="off">${q[2]?`<span class="unit">${J.esc(q[2])}</span>`:''}<button>Valider</button></div></label></form>
+<p class="hint">Nombres décimaux acceptés, avec une virgule ou un point.</p>`+foot;
+  }
+  const rows=results(ph.n),plus={};rows.forEach(x=>plus[x.pid]=x.pts);
+  const last=ph.n+1>=p.n,rel=v=>q[1]?Math.round(Math.abs(v-q[1])/Math.abs(q[1])*1000)/10:0;
+  return head+tag+`<h2 class="q">${J.esc(q[0])}</h2><div class="answer">${show(q,q[1])} <span style="font-size:.45em">${J.esc(q[2])}</span></div><p class="info center">${J.esc(q[3])}</p>
+${rows.length?ruler(q,rows):''}
+<div class="score-list" style="margin-top:34px">${rows.map(x=>`<div class="row-res"><span class="rk">${x.rk}</span><span>${W(x.pid)}<br><span class="d">${J.esc(su(q,x.v))}${x.exact?' · pile juste !':` · écart ${isYear(q)?Math.round(x.e)+' an'+(x.e>=2?'s':''):fmt(x.e)+(rel(x.v)?` (${String(rel(x.v)).replace('.',',')} %)`:'')}`}</span></span><span></span><span class="p">${x.pts?'+'+x.pts:''}</span></div>`).join('')}</div>
+<h2 style="margin-top:24px">Scores</h2>${scoreList(totals(ph.n+1),plus)}
+<button class="big" data-act="next" data-n="${ph.n}">${last?'Voir le classement final':'Question suivante'}</button>`+foot;
+}
+async function act(a,ds){
+  const ph=phase(),me=Room.pid;
+  if(a==='ans'&&ph.ph==='answer'){
+    const el=document.getElementById('est-'+ph.n),v=parse(el.value);
+    if(isNaN(v)){Shell.err='Écris un nombre, par exemple 1250 ou 3,5.';Shell.render();return}
+    Shell.err='';el.value='';await Room.put(`r/r${ph.n}/a/${me}`,v);
+  }else if(a==='next'&&ph.ph==='reveal'&&+ds.n===Room.d.cur){
+    await Room.put('cur',ph.n+1);
+  }
+}
+Shell.init(G);
+}
+</script>
+</body>
+</html>

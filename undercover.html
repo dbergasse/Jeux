@@ -121,6 +121,7 @@ textarea{width:100%;min-height:110px;font:16px "Work Sans",sans-serif;border:2px
 .board b.n{font:22px "Black Ops One",sans-serif;text-align:end}
 </style>
 
+<script src="db.js"></script>
 <script>
 {
 const KEY='undercover-v1';
@@ -172,16 +173,33 @@ function clampRoles(){const mx=Math.max(1,maxImp(S.pl.length));S.o.uc=Math.max(1
 
 function customPairs(){return S.custom.split('\n').map(l=>l.split(/\s*[\/;,]\s*|\s+-\s+/).map(x=>x.trim()).filter(Boolean)).filter(p=>p.length===2)}
 function pool(){let p=customPairs();if(!S.o.only||!p.length){if(S.o.easy||!S.o.subtle)p=p.concat(EASY);if(S.o.subtle)p=p.concat(SUBTLE)}return p}
+// paires déjà jouées : gardées sur le téléphone et, si la base est configurée, partagées pour toute la famille
+const hasDB=()=>typeof DB!=='undefined'&&DB.ok();
+async function syncUsed(){
+  if(!hasDB())return;
+  try{const r=await Promise.race([DB.get('rooms/_used/undercover'),new Promise((_,j)=>setTimeout(()=>j(0),2500))]);if(Array.isArray(r))S.used=[...new Set([...S.used,...r])]}catch(e){}
+}
+function pushUsed(){if(hasDB())DB.put('rooms/_used/undercover',S.used).catch(()=>{})}
+function newPair(){
+  let pl=pool(),key=x=>x.join('|'),av_=pl.filter(x=>!S.used.includes(key(x)));
+  if(!av_.length){S.used=S.used.filter(k=>!pl.some(x=>key(x)===k));av_=pl}
+  const pair=pick(av_);S.used.push(key(pair));pushUsed();
+  return Math.random()<.5?pair:[pair[1],pair[0]];
+}
+const dealRoles=n=>shuffle([...Array(S.o.uc).fill('uc'),...Array(S.o.mw).fill('mw'),...Array(n-S.o.uc-S.o.mw).fill('civ')]);
 function newGame(){
   const n=S.pl.length;clampRoles();
-  let pl=pool(),key=x=>x.join('|'),av_=pl.filter(x=>!S.used.includes(key(x)));
-  if(!av_.length){S.used=[];av_=pl}
-  const pair=pick(av_);S.used.push(key(pair));
-  const [cw,uw]=Math.random()<.5?pair:[pair[1],pair[0]];
-  const roles=shuffle([...Array(S.o.uc).fill('uc'),...Array(S.o.mw).fill('mw'),...Array(n-S.o.uc-S.o.mw).fill('civ')]);
-  S.g={cw,uw,roles,alive:roles.map(()=>true),round:1,turn:0,rev:false,votes:{},voter:0,tie:null,revote:false,last:null,win:null,gain:null,order:[],peek:null,mwFail:false};
+  const [cw,uw]=newPair(),roles=dealRoles(n);
+  S.g={cw,uw,roles,alive:roles.map(()=>true),round:1,turn:0,rev:false,votes:{},voter:0,tie:null,revote:false,last:null,win:null,gain:null,order:[],peek:null,mwFail:false,swaps:0};
   S.ph='distPass';
 }
+// quelqu'un est déjà tombé sur ces mots : nouvelle paire, rôles retirés, distribution recommencée
+function swapWords(){
+  const g=S.g,[cw,uw]=newPair(),roles=dealRoles(S.pl.length);
+  Object.assign(g,{cw,uw,roles,alive:roles.map(()=>true),round:1,turn:0,rev:false,votes:{},voter:0,tie:null,revote:false,last:null,order:[],peek:null,swaps:(g.swaps||0)+1});
+  S.sw=false;S.ph='distPass';
+}
+const swapBtn=label=>`<button class="ghost" style="width:100%;margin-top:12px" data-act="swap">${S.sw?'Sûr ? Tout le monde recevra un nouveau mot':label}</button>`;
 const word=i=>{const r=S.g.roles[i];return r==='civ'?S.g.cw:r==='uc'?S.g.uw:null};
 const alive=()=>S.g.roles.map((_,i)=>i).filter(i=>S.g.alive[i]);
 function setOrder(){
@@ -254,13 +272,13 @@ ${board?`<button class="ghost" style="width:100%;margin-top:12px" data-act="rese
 </div></section></div>`;
 }
 
-function vDistPass(){const t=S.g.turn;return `${top('Distribution · '+(t+1)+' sur '+S.pl.length)}<section class="band pass screen"><div class="wrap"><p>Passe le téléphone à</p><div class="bav">${av(t,132)}</div><h2>${P(t)}</h2><p class="hint">Les autres, on détourne les yeux.</p><button class="big" data-act="goD">C'est moi, ${P(t)}</button></div></section>`}
+function vDistPass(){const t=S.g.turn;return `${top('Distribution · '+(t+1)+' sur '+S.pl.length)}<section class="band pass screen"><div class="wrap">${S.g.swaps&&t===0?'<p class="file" style="padding:12px 14px;margin:0 0 18px;font-weight:800">Nouveaux mots tirés et rôles redistribués : on recommence la distribution depuis le début.</p>':''}<p>Passe le téléphone à</p><div class="bav">${av(t,132)}</div><h2>${P(t)}</h2><p class="hint">Les autres, on détourne les yeux.</p><button class="big" data-act="goD">C'est moi, ${P(t)}</button></div></section>`}
 function cardHTML(i,rev,act){
   const w=word(i);
   if(!rev)return `<button class="file card" data-act="${act}"><div class="tab"></div><div><span class="stamp">Top secret</span><p class="word" style="margin-top:50px">• • •</p><p class="hint">Touche pour ouvrir ton dossier</p></div></button>`;
   return `<div class="file card"><div class="tab"></div><div>${w?`<p class="hint">Ton mot</p><p class="word">${esc(w)}</p><p class="hint">Mémorise-le. Tu ne sais pas si tu es civil ou undercover.</p>`:`<span class="stamp big-stamp">Mr. White</span><p class="word" style="font-size:28px">Tu n'as pas de mot</p><p class="hint">Écoute les autres et bluffe. Éliminé, tu pourras tenter de deviner le mot des civils.</p>`}</div></div>`;
 }
-function vDist(){const t=S.g.turn;return `${top('Distribution · '+(t+1)+' sur '+S.pl.length)}<section class="band play screen"><div class="wrap"><p class="kick">Dossier de ${P(t)}</p>${cardHTML(t,S.g.rev,'reveal')}${S.g.rev?`<button class="big" data-act="nextD">Refermer et passer</button>`:''}</div></section>`}
+function vDist(){const t=S.g.turn;return `${top('Distribution · '+(t+1)+' sur '+S.pl.length)}<section class="band play screen"><div class="wrap"><p class="kick">Dossier de ${P(t)}</p>${cardHTML(t,S.g.rev,'reveal')}${S.g.rev?`<button class="big" data-act="nextD">Refermer et passer</button>${word(t)?swapBtn('Déjà tombé sur ce mot ? En tirer d\'autres'):''}`:''}</div></section>`}
 
 function vTalk(){
   const g=S.g;
@@ -270,6 +288,7 @@ function vTalk(){
 ${g.roles.some((_,i)=>!g.alive[i])?`<p class="hint" style="margin-top:14px">Éliminés : ${g.roles.map((r,i)=>g.alive[i]?'':`${P(i)} (${ROLE[r]})`).filter(Boolean).join(', ')}</p>`:''}
 <button class="big" data-act="toVote">Passer au vote</button>
 <div class="row"><button class="ghost" data-act="peekPick">Revoir mon mot</button></div>
+${g.round===1&&g.alive.every(Boolean)?swapBtn('Quelqu\'un connaît déjà ces mots ? Nouvelle distribution'):''}
 </div></section>`;
 }
 function vPeekPick(){return `${top('Revoir un mot')}<section class="band play screen"><div class="wrap"><h2 class="q">Qui veut revoir son mot ?</h2><div class="pgrid">${alive().map(i=>`<button class="pbtn" data-act="peek" data-p="${i}">${av(i,52)}<span>${P(i)}</span></button>`).join('')}</div><div class="row"><button class="ghost" data-act="toTalk">Retour</button></div></div></section>`}
@@ -317,15 +336,17 @@ function render(){
   if(S.ph==='guess')document.getElementById('guess')?.focus();
   save();
 }
-function act(a,d){
+async function act(a,d){
   if(a!=='quit')S.qc=false;
+  if(a!=='swap')S.sw=false;
   const g=S.g;
   switch(a){
   case 'rm':S.pl.splice(+d.i,1);S.sample=false;if(S.o.auto)autoRoles();else clampRoles();break;
   case 'inc':S.o[d.k]+= +d.d;S.o.auto=false;clampRoles();break;
   case 'vote':S.o.vote=d.v;break;
   case 'reset':S.tot={};break;
-  case 'start':if(S.pl.length<3)return;newGame();break;
+  case 'start':if(S.pl.length<3)return;await syncUsed();newGame();break;
+  case 'swap':if(S.sw){await syncUsed();swapWords()}else S.sw=true;break;
   case 'goD':S.ph='dist';g.rev=false;break;
   case 'reveal':g.rev=true;break;
   case 'nextD':g.rev=false;g.turn++;if(g.turn<S.pl.length)S.ph='distPass';else startRound();break;
@@ -339,7 +360,7 @@ function act(a,d){
   case 'revote':g.votes={};g.voter=0;S.ph=S.o.vote==='secret'?'votePass':'hand';break;
   case 'toGuess':S.ph='guess';break;
   case 'cont':checkWin();break;
-  case 'again':newGame();break;
+  case 'again':await syncUsed();newGame();break;
   case 'setup':S.ph='setup';break;
   case 'quit':if(S.qc){S.qc=false;S.ph='setup'}else S.qc=true;break;
   }

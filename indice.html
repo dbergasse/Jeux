@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Juste un indice</title>
+<meta name="claude:search" content="Juste un indice est un jeu coopératif en ligne : un joueur doit deviner un mot secret, les autres lui écrivent chacun un indice d'un seul mot sur leur téléphone. Les indices identiques s'annulent automatiquement, les autres sont vérifiés puis montrés au devineur. Parties par code à 4 lettres, bleu ciel et orange, avec post-it et ampoule.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="commun.css">
+<style>
+:root{color-scheme:light;--bg:#45c4f0;--ink:#0b1d2a;--card:#ffffff;--cink:#0b1d2a;--acc:#ff8c1a;--acci:#0b1d2a;--line:#0b1d2a;--mute:#0f3850;--cmute:#4a5f6c;--tf:"Baloo 2",Nunito,sans-serif}
+h1,h2,h3,.big,.code,.score-row .rk,.score-row .pts{font-weight:800}
+.secret{background:#fff35c;color:#0b1d2a;border:3px solid var(--line);border-radius:6px;box-shadow:6px 6px 0 var(--line);padding:22px 16px;text-align:center;transform:rotate(-1.5deg);margin:6px 4px 18px}
+.secret small{display:block;font-weight:800;color:#5c5200}
+.secret b{display:block;font:clamp(40px,11vw,64px)/1.05 var(--tf);font-weight:800;overflow-wrap:anywhere}
+.notes{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0}
+.note{background:#fff35c;color:#0b1d2a;border:3px solid var(--line);border-radius:4px;box-shadow:4px 4px 0 var(--line);padding:10px 12px;min-width:8em;text-align:center}
+.note:nth-child(3n+1){transform:rotate(-2deg);background:#ffd1e6}.note:nth-child(3n+2){transform:rotate(1.5deg);background:#c9f5d4}
+.note b{display:block;font:26px/1.1 var(--tf);font-weight:800;overflow-wrap:anywhere}
+.note small{display:block;font-size:13px;font-weight:700;color:#4a5f6c}
+.note.out{opacity:.45;text-decoration:line-through;transform:none}
+.note button{margin-top:6px;min-height:36px;border:2px solid var(--line);border-radius:8px;background:#fff;font-weight:800;font-size:13px;padding:0 8px}
+.scorebig{font:clamp(70px,18vw,120px)/1 var(--tf);font-weight:800;text-align:center}
+.ok{background:#c9f5d4}.ko{background:#ffd1d1}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="db.js"></script>
+<script src="room.js"></script>
+<script>
+{
+const WORDS=["Abeille","Accordéon","Aéroport","Aigle","Aimant","Alarme","Alpage","Ambulance","Ampoule","Ananas","Ancre","Anniversaire","Araignée","Arbre","Arc-en-ciel","Armoire","Astronaute","Aquarium","Avion","Baguette","Baleine","Balançoire","Ballon","Banane","Banc","Barbe","Bateau","Bébé","Bibliothèque","Bijou","Biscuit","Bougie","Boussole","Bouteille","Brosse","Brouillard","Bulle","Cactus","Cadeau","Café","Cage","Caméléon","Camion","Canapé","Canard","Carotte","Cartable","Casque","Cerf-volant","Cerise","Chameau","Champignon","Chapeau","Château","Chaussette","Chef","Cheminée","Cheval","Chocolat","Cirque","Citron","Clé","Cloche","Clown","Coccinelle","Cochon","Collier","Coquillage","Couronne","Couteau","Crayon","Crêpe","Crocodile","Cuisine","Dauphin","Dé","Désert","Diamant","Dinosaure","Docteur","Dragon","Drapeau","Échelle","École","Éclair","Écureuil","Église","Éléphant","Enveloppe","Éponge","Escalier","Escargot","Étoile","Éventail","Fantôme","Fée","Fenêtre","Ferme","Feu","Fleur","Fondue","Football","Forêt","Fourchette","Fraise","Fromage","Fusée","Gâteau","Gant","Garage","Girafe","Glace","Glacier","Gomme","Gorille","Grenouille","Guitare","Hamac","Hamster","Hélicoptère","Hérisson","Hibou","Hiver","Hôpital","Horloge","Igloo","Île","Jardin","Journal","Jumelles","Kangourou","Kiwi","Lac","Lampe","Lapin","Lavabo","Lettre","Licorne","Lion","Lit","Livre","Loup","Loupe","Lune","Lunettes","Magicien","Maillot","Main","Maison","Marteau","Masque","Médaille","Menthe","Météo","Micro","Miel","Miroir","Momie","Montagne","Montre","Moto","Mouton","Moustache","Musée","Neige","Nid","Nuage","Œuf","Oignon","Oiseau","Orage","Orange","Oreiller","Ours","Pain","Panda","Papillon","Parachute","Parapluie","Perroquet","Phare","Piano","Pieuvre","Pingouin","Pirate","Piscine","Pizza","Plage","Plume","Poisson","Pomme","Pompier","Pont","Poule","Poupée","Prince","Puzzle","Pyramide","Radio","Raquette","Reine","Renard","Requin","Restaurant","Robot","Roi","Sable","Sac","Salade","Sapin","Savon","Serpent","Sirène","Ski","Soleil","Sorcière","Souris","Stylo","Sucre","Tambour","Tapis","Tasse","Télescope","Téléphone","Tente","Théâtre","Tigre","Tomate","Tortue","Tour Eiffel","Tracteur","Train","Trampoline","Trésor","Trompette","Valise","Vache","Vampire","Vélo","Vent","Violon","Volcan","Yaourt","Zèbre","Zoo"];
+const COUNTS=[6,10,13];
+const G={
+  size:WORDS.length,id:'indice',name:'Juste un indice',min:3,
+  tagline:'Un seul mot chacun pour faire deviner le mot secret… mais si deux indices sont identiques, ils s\'annulent. Tout le monde joue dans la même équipe.',
+  art:`<svg viewBox="0 0 340 230" role="img" aria-label="Une ampoule allumée entourée de post-it colorés">
+<g transform="rotate(-8 70 70)"><rect x="22" y="30" width="96" height="80" fill="#0b1d2a" transform="translate(6 6)"/><rect x="22" y="30" width="96" height="80" fill="#fff35c" stroke="#0b1d2a" stroke-width="5"/><text x="70" y="80" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="24" fill="#0b1d2a">Lune ?</text></g>
+<g transform="rotate(7 270 80)"><rect x="222" y="40" width="96" height="80" fill="#0b1d2a" transform="translate(6 6)"/><rect x="222" y="40" width="96" height="80" fill="#ffd1e6" stroke="#0b1d2a" stroke-width="5"/><text x="270" y="90" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="24" fill="#0b1d2a">Fusée</text></g>
+<g transform="rotate(-4 270 180)"><rect x="226" y="146" width="96" height="70" fill="#0b1d2a" transform="translate(6 6)"/><rect x="226" y="146" width="96" height="70" fill="#c9f5d4" stroke="#0b1d2a" stroke-width="5"/><text x="274" y="190" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="22" fill="#0b1d2a" text-decoration="line-through">Ciel</text></g>
+<path d="M146 30l-6-18M194 30l6-18M120 52l-16-10M220 52l16-10" stroke="#fff35c" stroke-width="7" stroke-linecap="round"/>
+<path d="M170 34a56 56 0 0 0-32 102c8 6 10 14 10 22h44c0-8 2-16 10-22a56 56 0 0 0-32-102z" fill="#0b1d2a" transform="translate(7 7)"/>
+<path d="M170 34a56 56 0 0 0-32 102c8 6 10 14 10 22h44c0-8 2-16 10-22a56 56 0 0 0-32-102z" fill="#ff8c1a" stroke="#0b1d2a" stroke-width="5"/>
+<path d="M142 74q6-22 30-26" stroke="#fff" stroke-opacity=".7" stroke-width="7" fill="none" stroke-linecap="round"/>
+<rect x="146" y="162" width="48" height="14" rx="4" fill="#cfd8dc" stroke="#0b1d2a" stroke-width="4"/><rect x="150" y="178" width="40" height="14" rx="4" fill="#cfd8dc" stroke="#0b1d2a" stroke-width="4"/>
+</svg>`,
+  how:[['Les indices','À tour de rôle, un joueur devine. Les autres voient le mot secret et écrivent chacun un indice d\'un seul mot.'],['Les doublons','Les indices identiques s\'annulent tout seuls. Les autres joueurs peuvent encore écarter un indice trop proche du mot.'],['Deviner','Le devineur voit les indices restants et a une seule tentative. On compte les mots trouvés, tous ensemble.']],
+  defaults:{n:10},
+  options:c=>`<div class="opt"><div><b>Mots à deviner</b><small>Le rôle de devineur tourne</small></div><div class="seg">${COUNTS.map(v=>`<button type="button" data-sh="cfg" data-k="n" data-v="${v}" class="${c.n===v?'on':''}">${v}</button>`).join('')}</div></div>`,
+  cfgText:c=>`${c.n} mots · jeu coopératif · 3 joueurs minimum`,
+  plan(c,order,used){const w=J.pick(WORDS,c.n,used);return{order,w,n:w.length,used:w}},
+  key(){const p=phase();return p.ph+Room.d.cur},
+  render,act
+};
+const R=n=>((Room.d.r||{})['r'+n])||{};
+const word=n=>WORDS[Room.d.plan.w[n]];
+function clues(n,r){
+  const keep=new Set(r.fz1||givers(n)),list=[],count={};
+  Object.entries(r.clue||{}).forEach(([pid,t])=>{if(keep.has(pid)&&t){const k=J.norm(t);count[k]=(count[k]||0)+1;list.push({pid,t,k})}});
+  const x=r.x||{};
+  list.forEach(c=>{c.dup=count[c.k]>1;c.out=c.dup||!!x[c.pid]});
+  return J.sshuffle(list.sort((a,b)=>a.pid<b.pid?-1:1),Room.code+'-c'+n);
+}
+const guesser=n=>{const o=Room.d.plan.order;return o[n%o.length]};
+const givers=n=>Room.d.plan.order.filter(p=>p!==guesser(n));
+function success(r,n){return !!r.guess&&!r.guess.pass&&(r.ok||J.close(r.guess.t,word(n)))}
+function phase(){
+  const d=Room.d,p=d.plan,n=d.cur||0;
+  if(n>=p.n)return{ph:'end',n};
+  const r=R(n),gv=givers(n),c=r.clue||{};
+  const done=new Set(gv.filter(x=>c[x]!=null));
+  if(!r.fz1&&done.size<gv.length)return{ph:'clue',n,r,gv,done};
+  if(!r.shown)return{ph:'check',n,r,gv};
+  if(!r.guess)return{ph:'guess',n,r,gv};
+  return{ph:'result',n,r,gv};
+}
+const W=(pid,s=24)=>`<span class="who">${J.av(Room.idx(pid),Room.name(pid),s)}${J.esc(Room.name(pid))}</span>`;
+const scoreSoFar=upto=>{let s=0;for(let i=0;i<upto;i++)if(success(R(i),i))s++;return s};
+function verdict(s,n){const f=s/n;return f===1?'Score parfait ! Vous êtes télépathes.':f>=.8?'Impressionnant, quelle équipe !':f>=.6?'Très beau score.':f>=.4?'Pas mal, il y a de l\'entente.':f>=.2?'Un bon début, retentez votre chance.':'Aïe… vous ne parlez pas la même langue.'}
+function render(){
+  const ph=phase(),d=Room.d,p=d.plan,me=Room.pid,inGame=p.order.includes(me);
+  const head=`${Shell.top()}<section class="band screen"><div class="narrow">`;
+  const foot=`${Shell.err?`<p class="err">${J.esc(Shell.err)}</p>`:''}</div></section>`;
+  if(ph.ph==='end'){
+    const s=scoreSoFar(p.n);
+    const lines=Array.from({length:p.n},(_,i)=>{const r=R(i);const ok=success(r,i);return `<div class="score-row ${ok?'ok':'ko'}"><span class="rk">${ok?'✓':'✗'}</span><span><b>${J.esc(word(i))}</b> · ${W(guesser(i),20)}</span><span>${r.guess?(r.guess.pass?'passé':J.esc(r.guess.t)):''}</span></div>`}).join('');
+    return head+`<p class="kick center">Mots trouvés</p><div class="scorebig">${s}<span style="font-size:.4em"> / ${p.n}</span></div><h2 class="center">${verdict(s,p.n)}</h2>
+<div class="score-list" style="margin-top:16px">${lines}</div>
+${Room.isHost()?`<button class="big" data-sh="restart">Rejouer avec de nouveaux mots</button><button class="ghost wide" data-sh="lobby">Retour au salon (pour ajouter des joueurs)</button>`:`<p class="banner" style="margin-top:18px">${J.esc(Room.name(d.host))} peut relancer une partie.</p>`}`+foot;
+  }
+  const g=guesser(ph.n),amG=g===me;
+  const tag=`<p class="kick">Mot ${ph.n+1} sur ${p.n} · ${scoreSoFar(ph.n)} trouvé${scoreSoFar(ph.n)>1?'s':''} · devineur : ${J.esc(Room.name(g))}</p>`;
+  const secret=`<div class="secret"><small>Le mot secret</small><b>${J.esc(word(ph.n))}</b></div>`;
+  if(!inGame)return head+tag+`<p class="banner">Tu as rejoint en cours de partie : tu joueras à la prochaine.</p>`+foot;
+  if(ph.ph==='clue'){
+    if(amG)return head+tag+`<h2 class="q">C'est toi qui devines !</h2><p>Ne regarde pas les écrans des autres : ils écrivent leurs indices.</p>${Shell.wait(ph.gv,ph.done,`r/r${ph.n}/fz1`,'indice prêt')}`+foot;
+    const mine=(ph.r.clue||{})[me];
+    if(mine!=null)return head+tag+secret+`<p style="font-weight:800">Ton indice : « ${J.esc(mine)} ». On attend les autres…</p>${Shell.wait(ph.gv,ph.done,`r/r${ph.n}/fz1`,'indice prêt')}`+foot;
+    return head+tag+secret+`<form data-act="clue"><label class="field"><span>Ton indice pour ${J.esc(Room.name(g))} : un seul mot</span>
+<div class="form-row"><input class="input" id="clue-${ph.n}" maxlength="24" autocomplete="off" autocapitalize="off"><button>Valider</button></div></label></form>
+<p class="hint">Si un autre joueur écrit le même indice que toi, les deux s'annulent. Évite les mots de la même famille que le mot secret.</p>`+foot;
+  }
+  const cl=clues(ph.n,ph.r),valid=cl.filter(c=>!c.out);
+  if(ph.ph==='check'){
+    if(amG)return head+tag+`<h2 class="q">Les autres vérifient les indices…</h2><p>Encore un instant, ${J.esc(Room.name(me))}.</p>`+foot;
+    return head+tag+secret+`<h2>Vérification</h2><p>Les doublons sont déjà écartés. Écarte aussi un indice trop proche du mot secret (même famille, traduction, faute…).</p>
+<div class="notes">${cl.map(c=>`<div class="note ${c.out?'out':''}"><b>${J.esc(c.t)}</b><small>${J.esc(Room.name(c.pid))}${c.dup?' · doublon':''}</small>${c.dup?'':`<button data-act="x" data-p="${c.pid}" data-v="${ph.r.x&&ph.r.x[c.pid]?0:1}">${ph.r.x&&ph.r.x[c.pid]?'Garder':'Écarter'}</button>`}</div>`).join('')||'<p>Aucun indice.</p>'}</div>
+<button class="big" data-act="show" data-n="${ph.n}">Montrer ${valid.length} indice${valid.length>1?'s':''} à ${J.esc(Room.name(g))}</button>`+foot;
+  }
+  const notes=valid.length?`<div class="notes">${valid.map(c=>`<div class="note"><b>${J.esc(c.t)}</b><small>${J.esc(Room.name(c.pid))}</small></div>`).join('')}</div>`:'<p class="banner">Aucun indice valide : tous se sont annulés !</p>';
+  if(ph.ph==='guess'){
+    if(amG)return head+tag+`<h2 class="q">À toi de deviner !</h2>${notes}
+<form data-act="guess" style="margin-top:12px"><label class="field"><span>Ta réponse (une seule tentative)</span><div class="form-row"><input class="input" id="guess-${ph.n}" maxlength="30" autocomplete="off" autocapitalize="off"><button>Valider</button></div></label></form>
+<button class="ghost wide" data-act="pass">Passer ce mot</button>`+foot;
+    return head+tag+secret+`<p style="font-weight:800">${J.esc(Room.name(g))} voit ces indices et réfléchit…</p>${notes}`+foot;
+  }
+  // résultat
+  const ok=success(ph.r,ph.n),gs=ph.r.guess,last=ph.n+1>=p.n;
+  return head+tag+`<div class="secret ${ok?'ok':'ko'}"><small>${ok?'Trouvé !':gs.pass?'Mot passé':'Raté…'}</small><b>${J.esc(word(ph.n))}</b></div>
+${gs.pass?'':`<p style="font-weight:800;text-align:center">${J.esc(Room.name(g))} a répondu « ${J.esc(gs.t)} »</p>`}
+${!ok&&!gs.pass?`<button class="ghost wide" data-act="accept" data-n="${ph.n}">C'est quasiment ça : accepter quand même</button>`:''}
+<h3 style="margin-top:18px">Les indices</h3><div class="notes">${cl.map(c=>`<div class="note ${c.out?'out':''}"><b>${J.esc(c.t)}</b><small>${J.esc(Room.name(c.pid))}${c.dup?' · doublon':c.out?' · écarté':''}</small></div>`).join('')}</div>
+<button class="big" data-act="next" data-n="${ph.n}">${last?'Voir le score final':'Mot suivant'}</button>`+foot;
+}
+async function act(a,ds){
+  const ph=phase(),me=Room.pid;
+  if(a==='clue'&&ph.ph==='clue'){
+    const el=document.getElementById('clue-'+ph.n),t=(el.value||'').trim();
+    if(!t){Shell.err='Écris un indice.';Shell.render();return}
+    if(/\s/.test(t)){Shell.err='Un seul mot, sans espace.';Shell.render();return}
+    const w=J.norm(word(ph.n)).replace(/ /g,''),c=J.norm(t).replace(/ /g,'');
+    if(J.close(t,word(ph.n))||(c.length>=4&&(w.includes(c)||c.includes(w)))){Shell.err='Ton indice est trop proche du mot secret.';Shell.render();return}
+    Shell.err='';el.value='';await Room.put(`r/r${ph.n}/clue/${me}`,t);
+  }else if(a==='x'&&ph.ph==='check'){
+    await Room.put(`r/r${ph.n}/x/${ds.p}`,ds.v==='1'?true:null);
+  }else if(a==='show'&&ph.ph==='check'&&+ds.n===Room.d.cur){
+    await Room.put(`r/r${ph.n}/shown`,true);
+  }else if(a==='guess'&&ph.ph==='guess'&&guesser(ph.n)===me){
+    const el=document.getElementById('guess-'+ph.n),t=(el.value||'').trim();
+    if(!t){Shell.err='Écris ta réponse, ou passe.';Shell.render();return}
+    Shell.err='';await Room.put(`r/r${ph.n}/guess`,{t});
+  }else if(a==='pass'&&ph.ph==='guess'&&guesser(ph.n)===me){
+    await Room.put(`r/r${ph.n}/guess`,{pass:true});
+  }else if(a==='accept'&&ph.ph==='result'&&+ds.n===Room.d.cur){
+    await Room.put(`r/r${ph.n}/ok`,true);
+  }else if(a==='next'&&ph.ph==='result'&&+ds.n===Room.d.cur){
+    await Room.put('cur',ph.n+1);
+  }
+}
+Shell.init(G);
+}
+</script>
+</body>
+</html>

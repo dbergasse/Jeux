@@ -199,11 +199,18 @@ function applyGame(g){
   G=g;S.pl=g.players.slice();S.qs=g.qs.slice();
   const ans=g.ans||{};S.a=S.pl.map((_,i)=>Array.isArray(ans['p'+i])?ans['p'+i]:null);
 }
+// questions déjà posées : partagées dans la base pour toute la famille
+async function syncUsed(){
+  if(!DB.ok())return;
+  try{const r=await DB.get('jury/used');if(Array.isArray(r))S.used=[...new Set([...(S.used||[]),...r])]}catch(e){}
+}
+function pushUsed(){if(DB.ok())DB.put('jury/used',S.used).catch(()=>{})}
 async function createGame(prev){
+  await syncUsed();
   let code,tries=0;
   do{code=newCode();tries++}while(tries<6&&await DB.get('jury/games/'+code));
   const g={players:S.pl.slice(),qs:draw(),at:Date.now()};
-  await DB.put('jury/games/'+code,g);
+  await DB.put('jury/games/'+code,g);pushUsed();
   if(prev)await DB.patch('jury/games/'+prev,{next:code});
   return code;
 }
@@ -379,7 +386,7 @@ async function act(a,d){
   if(a!=='force')S.fc=false;
   switch(a){
   case 'rm':S.pl.splice(+d.i,1);break;
-  case 'start':if(S.pl.length<3)return;S.mode='local';S.err='';S.qs=draw();S.a=S.pl.map(()=>[]);S.turn=0;S.qi=0;S.showV=false;S.ph='passA';break;
+  case 'start':if(S.pl.length<3)return;await Promise.race([syncUsed(),new Promise(r=>setTimeout(r,2500))]);S.mode='local';S.err='';S.qs=draw();pushUsed();S.a=S.pl.map(()=>[]);S.turn=0;S.qi=0;S.showV=false;S.ph='passA';break;
   case 'create':
     if(busy||S.pl.length<3)return;busy=true;S.err='';render();
     try{const c=await createGame();busy=false;S.copied=false;await joinGame(c);S.ph='created';lsSet('jury-me-'+c,null)}
@@ -404,7 +411,7 @@ async function act(a,d){
       catch(e){busy=false;alertMsg('Impossible de créer la nouvelle partie.')}
       break;
     }
-    S.qs=draw();S.a=S.pl.map(()=>[]);S.turn=0;S.qi=0;S.showV=false;S.ph='passA';break;
+    await Promise.race([syncUsed(),new Promise(r=>setTimeout(r,2500))]);S.qs=draw();pushUsed();S.a=S.pl.map(()=>[]);S.turn=0;S.qi=0;S.showV=false;S.ph='passA';break;
   case 'goNext':{const c=G.next,mine=S.me;await joinGame(c,mine);return}
   case 'setup':S.ph='setup';S.mode='local';S.code='';G=null;S.err='';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}break;
   case 'quit':if(S.qc){S.qc=false;act('setup');return}else S.qc=true;break;

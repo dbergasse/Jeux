@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le Bluff</title>
+<meta name="claude:search" content="Le Bluff est un jeu d'ambiance en ligne : chaque joueur, sur son téléphone, invente une fausse réponse crédible à une question sur un fait étonnant mais vrai. Toutes les réponses sont mélangées avec la vraie et chacun vote pour celle qu'il croit vraie : points pour trouver la vérité et pour piéger les autres. Parties par code à 4 lettres, rose vif et jaune.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="commun.css">
+<style>
+:root{color-scheme:light;--bg:#ff5d8f;--ink:#1d1020;--card:#fff6f9;--cink:#1d1020;--acc:#ffe14d;--acci:#1d1020;--line:#1d1020;--mute:#4d1830;--cmute:#6b4a5a;--tf:"Bowlby One",Impact,sans-serif}
+.blank{display:inline-block;min-width:3.2em;border-bottom:5px solid var(--ink);margin:0 .1em}
+.qcard{background:var(--card);color:var(--cink);border:3px solid var(--line);border-radius:20px;box-shadow:6px 6px 0 var(--line);padding:20px}
+.qcard .q{margin:0}
+.qcard .blank{border-color:var(--cink)}
+.opt-rev{border:3px solid var(--line);border-radius:14px;background:var(--card);color:var(--cink);padding:12px 14px;display:grid;gap:4px}
+.opt-rev.true{background:#ffe14d}
+.opt-rev b.t{font-size:19px}
+.opt-rev .meta{font-size:14px;font-weight:700;color:var(--cmute)}
+.opt-rev.true .meta{color:#4a3d00}
+.stamp{display:inline-block;font:15px var(--tf);border:3px solid currentColor;border-radius:6px;padding:1px 8px;transform:rotate(-4deg);margin-left:6px}
+.info{margin-top:10px;font-weight:700}
+.list{display:grid;gap:10px;margin-top:16px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="db.js"></script>
+<script src="room.js"></script>
+<script>
+{
+// [question avec ___, vraie réponse, anecdote]
+const BANK=[
+["En Suisse, la loi interdit d'avoir un seul ___ : il lui faut au moins un congénère.","cochon d'Inde","L'ordonnance sur la protection des animaux impose de garder les animaux sociables par deux au moins."],
+["Les wombats produisent des crottes en forme de ___.","cube","Elles ne roulent pas : pratique pour marquer leur territoire."],
+["Le cœur d'une crevette se trouve dans sa ___.","tête","Il est logé dans la partie avant de son corps, le céphalothorax."],
+["La tour Eiffel ne devait rester debout que ___ ans.","20","Elle a été sauvée notamment grâce à son utilité pour la télégraphie sans fil."],
+["En 1807, Napoléon a été mis en déroute lors d'une chasse par une horde de ___.","lapins","Les lapins, habitués à être nourris, se sont rués vers lui au lieu de fuir."],
+["Avant de devenir le Monopoly, le jeu s'appelait « The Landlord's ___ ».","Game","Il a été inventé en 1904 par Lizzie Magie pour dénoncer les excès des propriétaires."],
+["En 1889, Nintendo a commencé par vendre des ___.","cartes à jouer","Des cartes japonaises appelées hanafuda."],
+["Les koalas ont des empreintes digitales presque identiques à celles des ___.","humains","Même au microscope, on a du mal à les distinguer."],
+["Le mot « avocat » vient d'un mot aztèque qui signifie ___.","testicule","Le nahuatl « ahuacatl », à cause de la forme du fruit."],
+["Le Nutella est né d'une pénurie de cacao : on l'a complété avec de la pâte de ___.","noisette","Dans le Piémont, après la Seconde Guerre mondiale."],
+["Pour ne pas dériver en dormant, les loutres de mer se tiennent ___.","par la main","Elles s'enroulent aussi dans des algues."],
+["Le Vatican détient le record de consommation de ___ par habitant.","vin","Avec une population très petite et beaucoup d'adultes."],
+["Le sang des pieuvres est de couleur ___.","bleue","Il transporte l'oxygène grâce à l'hémocyanine, à base de cuivre."],
+["« Lego » vient du danois « leg godt », qui signifie ___.","joue bien","L'entreprise a été fondée en 1932."],
+["En botanique, la fraise n'est pas une baie, alors que la ___ en est une.","banane","Les petits grains de la fraise sont ses vrais fruits."],
+["Cléopâtre a vécu plus près dans le temps du ___ que de la construction de la pyramide de Khéops.","premier pas sur la Lune","Environ 2 000 ans la séparent d'Apollo 11, contre 2 500 ans de Khéops."],
+["Le premier nom de Google était « ___ ».","BackRub","Il analysait les liens « en retour » entre les pages."],
+["L'hippopotame sécrète une sorte de sueur de couleur ___.","rouge","Elle le protège du soleil et des bactéries."],
+["En Suisse, il y a assez de places dans les abris antiatomiques pour ___ de la population.","100 %","Et même un peu plus : c'est une obligation depuis les années 1960."],
+["Le seul drapeau national qui n'est pas rectangulaire est celui du ___.","Népal","Il est formé de deux triangles superposés."],
+["Au XIXe siècle, aux États-Unis, le ketchup était vendu comme ___.","médicament","On le présentait comme un remède contre l'indigestion."],
+["Les chats ne peuvent pas sentir le goût ___.","sucré","Il leur manque le récepteur nécessaire."],
+["Le plus vieux chewing-gum connu a environ ___ ans.","5 000","Un morceau de goudron de bouleau mâché, retrouvé en Finlande."],
+["Une journée sur Vénus dure plus longtemps qu'une ___ sur Vénus.","année","Elle tourne très lentement sur elle-même."],
+["Le mot « robot » vient du tchèque « robota », qui signifie ___.","corvée","Il a été popularisé par une pièce de Karel Čapek en 1920."],
+["On attribue au film « ___ » d'Hitchcock la première chasse d'eau montrée au cinéma américain.","Psychose","C'était en 1960, et la censure a hésité."],
+["La Joconde n'a pas de ___.","sourcils","Ni de cils, peut-être effacés au fil des restaurations."],
+["Les flamants roses doivent leur couleur aux ___ qu'ils mangent.","crevettes","Et aux algues, riches en pigments."],
+["Le Canada compte plus de ___ que tout le reste du monde réuni.","lacs","On en recense plus de deux millions."],
+["Les abeilles sont capables de reconnaître les ___ humains.","visages","Des chercheurs l'ont montré en les récompensant avec de l'eau sucrée."],
+["Avec ses territoires d'outre-mer, la France compte ___ fuseaux horaires.","12","C'est le record du monde."],
+["La « boîte noire » d'un avion est en réalité de couleur ___.","orange","Pour être retrouvée plus facilement."],
+["Fredric Baur, l'inventeur du tube de Pringles, a été enterré dans ___.","un tube de Pringles","Une partie de ses cendres, à sa demande."],
+["Parmi les mammifères, l'___ est l'un des rares à ne pas pouvoir sauter.","éléphant","Il garde toujours au moins un pied au sol."],
+["Les dauphins dorment avec un ___ ouvert.","œil","Une moitié de leur cerveau reste éveillée."],
+["Big Ben est en réalité le nom de la ___.","cloche","La tour s'appelle Elizabeth Tower depuis 2012."],
+["Dans le Valais, les combats de vaches d'Hérens servent à désigner la ___.","reine","La reine mène le troupeau à l'alpage."],
+["Pour avaler, la grenouille s'aide de ses ___.","yeux","Elle les enfonce dans sa tête pour pousser la nourriture."],
+["La pizza Margherita rend hommage à une ___.","reine","Marguerite de Savoie, reine d'Italie, selon la légende de 1889."],
+["Les tardigrades peuvent survivre dans ___.","l'espace","Ils ont résisté au vide spatial lors d'une expérience en 2007."],
+["Le premier « bug » informatique était un vrai ___ coincé dans une machine.","papillon de nuit","Retrouvé en 1947 dans le calculateur Harvard Mark II."],
+["Les huîtres peuvent changer de ___ plusieurs fois au cours de leur vie.","sexe","Beaucoup naissent mâles puis deviennent femelles."],
+["L'animal national de l'Écosse est la ___.","licorne","Elle figure sur les armoiries royales."],
+["Les étoiles de mer n'ont pas de ___.","cerveau","Un réseau de nerfs coordonne leurs bras."],
+["Le premier objet vendu sur eBay, en 1995, était un ___ cassé.","pointeur laser","L'acheteur collectionnait les pointeurs laser cassés."],
+["La structure interne de la statue de la Liberté a été conçue par ___.","Gustave Eiffel","Le sculpteur était Auguste Bartholdi."],
+["Les rennes peuvent voir la lumière ___.","ultraviolette","Utile pour repérer lichens et prédateurs dans la neige."],
+["En italien, l'arobase @ s'appelle « chiocciola », c'est-à-dire ___.","escargot","Les Néerlandais, eux, parlent de « queue de singe »."],
+["En 1952, on a proposé à Albert Einstein de devenir président d'___.","Israël","Il a décliné l'offre."],
+["Le nom « Toblerone » mêle le nom Tobler et le mot italien « torrone », qui désigne le ___.","nougat","Il a été créé à Berne en 1908."],
+["Dans la Rome antique, on utilisait de l'___ comme bain de bouche.","urine","L'ammoniaque qu'elle contient blanchissait les dents."],
+["Les premières carottes cultivées étaient de couleur ___.","violette","Les carottes orange se sont répandues plus tard, notamment aux Pays-Bas."],
+["La couleur de la peau d'un ours polaire est ___.","noire","Ses poils, eux, sont transparents."],
+["En Suisse, ___ est inscrite comme langue nationale depuis 1938.","le romanche","Il est parlé dans les Grisons."],
+["Le hoquet le plus long connu a duré ___ ans.","68","Celui de l'Américain Charles Osborne, de 1922 à 1990."],
+["Le Mont-Saint-Michel a servi de ___ pendant plus de 70 ans.","prison","De la Révolution jusqu'en 1863."],
+["Le premier smiley a été tapé sur ordinateur en ___.","1982","Par Scott Fahlman, à l'université Carnegie-Mellon."],
+["Les girafes ont le même nombre de vertèbres cervicales que les ___.","humains","Sept, mais chacune peut mesurer plus de 25 cm."]
+];
+const ROUNDS=[5,7,10];
+
+const G={
+  size:BANK.length,id:'bluff',name:'Le Bluff',min:3,
+  tagline:'Invente une fausse réponse assez crédible pour piéger la famille, puis débusque la vraie parmi les mensonges des autres.',
+  art:`<svg viewBox="0 0 340 230" role="img" aria-label="Deux bulles, VRAI et FAUX, autour d'un visage malicieux">
+<path d="M18 30h128a14 14 0 0 1 14 14v52a14 14 0 0 1-14 14H74l-26 24 4-24H18A14 14 0 0 1 4 96V44a14 14 0 0 1 14-14z" fill="#1d1020" transform="translate(8 8)"/>
+<path d="M18 30h128a14 14 0 0 1 14 14v52a14 14 0 0 1-14 14H74l-26 24 4-24H18A14 14 0 0 1 4 96V44a14 14 0 0 1 14-14z" fill="#ffe14d" stroke="#1d1020" stroke-width="5"/>
+<text x="82" y="84" text-anchor="middle" font-family="Bowlby One,Impact" font-size="34" fill="#1d1020">VRAI ?</text>
+<path d="M194 8h128a14 14 0 0 1 14 14v52a14 14 0 0 1-14 14h-34l4 24-26-24h-72a14 14 0 0 1-14-14V22a14 14 0 0 1 14-14z" fill="#1d1020" transform="translate(-4 8)"/>
+<path d="M194 8h128a14 14 0 0 1 14 14v52a14 14 0 0 1-14 14h-34l4 24-26-24h-72a14 14 0 0 1-14-14V22a14 14 0 0 1 14-14z" fill="#fff6f9" stroke="#1d1020" stroke-width="5"/>
+<text x="258" y="62" text-anchor="middle" font-family="Bowlby One,Impact" font-size="34" fill="#1d1020">FAUX !</text>
+<circle cx="182" cy="170" r="52" fill="#1d1020" transform="translate(7 7)"/><circle cx="182" cy="170" r="52" fill="#ff9a3c" stroke="#1d1020" stroke-width="5"/>
+<path d="M150 158q10-8 20 0M194 152q10-6 20 4" stroke="#1d1020" stroke-width="6" fill="none" stroke-linecap="round"/>
+<circle cx="160" cy="164" r="5" fill="#1d1020"/><circle cx="204" cy="162" r="5" fill="#1d1020"/>
+<path d="M158 192q26 18 48-6" stroke="#1d1020" stroke-width="6" fill="none" stroke-linecap="round"/>
+<path d="M150 136q-6-18 14-20" stroke="#fff" stroke-opacity=".6" stroke-width="6" fill="none" stroke-linecap="round"/>
+</svg>`,
+  how:[['Invente','Chaque manche, une phrase à trou sur un fait réel. Chacun écrit en secret une fausse réponse crédible.'],['Vote','L\'app mélange tous les mensonges avec la vraie réponse. Chacun vote pour celle qu\'il croit vraie.'],['Score','+2 si tu trouves la vérité, +1 pour chaque joueur piégé par ton mensonge.']],
+  defaults:{n:7},
+  options:c=>`<div class="opt"><div><b>Questions</b><small>Une manche dure 1 à 2 minutes</small></div><div class="seg">${ROUNDS.map(v=>`<button type="button" data-sh="cfg" data-k="n" data-v="${v}" class="${c.n===v?'on':''}">${v}</button>`).join('')}</div></div>`,
+  cfgText:c=>`${c.n} questions · 3 joueurs minimum`,
+  plan(c,order,used){const qs=J.pick(BANK,c.n,used);return{order,qs,n:qs.length,used:qs}},
+  key(){return phase().ph+Room.d.cur},
+  render,act
+};
+const R=n=>((Room.d.r||{})['r'+n])||{};
+const truth=n=>BANK[Room.d.plan.qs[n]];
+function phase(){
+  const d=Room.d,p=d.plan,n=d.cur||0;
+  if(n>=p.n)return{ph:'end',n};
+  const r=R(n),order=p.order;
+  const lies=r.lie||{},votes=r.vote||{};
+  const writers=order.filter(x=>lies[x]!=null);
+  const wDone=!!r.fz1||order.every(x=>lies[x]!=null);
+  if(!wDone)return{ph:'write',n,r,order,done:new Set(writers)};
+  const keep=new Set(r.fz1||order);
+  const opts=options(n,r,keep);
+  const vDone=!!r.fz2||order.every(x=>votes[x]!=null);
+  if(!vDone)return{ph:'vote',n,r,order,opts,done:new Set(order.filter(x=>votes[x]!=null))};
+  return{ph:'reveal',n,r,order,opts};
+}
+function options(n,r,keep){
+  const t=truth(n),m=new Map();
+  m.set('__v',{key:'__v',text:t[1],truth:true,authors:[]});
+  Object.entries(r.lie||{}).forEach(([pid,txt])=>{
+    if(!keep.has(pid)||!txt)return;
+    const k='l_'+J.norm(txt).replace(/ /g,'_');
+    if(!m.has(k))m.set(k,{key:k,text:txt,authors:[]});
+    m.get(k).authors.push(pid);
+  });
+  return J.sshuffle([...m.values()],Room.code+'-'+n+'-'+[...m.keys()].sort().join('|'));
+}
+function roundPts(ph){
+  const pts={};ph.order.forEach(p=>pts[p]=0);
+  const votes=ph.r.vote||{};
+  Object.entries(votes).forEach(([v,k])=>{
+    if(!(v in pts))return;
+    if(k==='__v'){pts[v]+=2;return}
+    const o=ph.opts.find(x=>x.key===k);if(o)o.authors.forEach(a=>{if(a in pts)pts[a]+=1});
+  });
+  return pts;
+}
+function totals(upto){
+  const d=Room.d,tot={},fooled={},found={};
+  d.plan.order.forEach(p=>{tot[p]=0;fooled[p]=0;found[p]=0});
+  for(let n=0;n<upto;n++){
+    const r=R(n);const keep=new Set(r.fz1||d.plan.order);const opts=options(n,r,keep);
+    Object.entries(r.vote||{}).forEach(([v,k])=>{
+      if(!(v in tot))return;
+      if(k==='__v'){tot[v]+=2;found[v]++;return}
+      const o=opts.find(x=>x.key===k);if(o)o.authors.forEach(a=>{if(a in tot){tot[a]+=1;fooled[a]++}});
+    });
+  }
+  return{tot,fooled,found};
+}
+const W=pid=>`<span class="who">${J.av(Room.idx(pid),Room.name(pid),24)}${J.esc(Room.name(pid))}</span>`;
+const qHTML=n=>J.esc(truth(n)[0]).replace('___','<span class="blank"></span>');
+function scoreList(tot,plus){
+  const order=Object.keys(tot).sort((a,b)=>tot[b]-tot[a]);
+  let rk=0,prev=null;
+  return `<div class="score-list">${order.map((p,i)=>{if(tot[p]!==prev){rk=i+1;prev=tot[p]}return `<div class="score-row ${p===Room.pid?'me':''}"><span class="rk">${rk}</span>${W(p)}<span class="pts">${tot[p]}${plus&&plus[p]?`<span class="plus">+${plus[p]}</span>`:''}</span></div>`}).join('')}</div>`;
+}
+function render(){
+  const ph=phase(),d=Room.d,p=d.plan,me=Room.pid,inGame=p.order.includes(me);
+  const head=`${Shell.top()}<section class="band screen"><div class="narrow">`;
+  const foot=`${Shell.err?`<p class="err">${J.esc(Shell.err)}</p>`:''}</div></section>`;
+  if(ph.ph==='end'){
+    const t=totals(p.n),best=(o)=>{const m=Math.max(...Object.values(o));return m?Object.keys(o).filter(k=>o[k]===m):[]};
+    const liars=best(t.fooled),sleuths=best(t.found);
+    return head+`<h2 class="q center">Classement final</h2>${scoreList(t.tot)}
+<div class="grid2" style="margin-top:20px"><div class="card"><h3>Meilleur menteur</h3><p>${liars.length?liars.map(W).join(' '):'Personne'}</p><p class="hint">${liars.length?Math.max(...Object.values(t.fooled))+' joueurs piégés':''}</p></div>
+<div class="card"><h3>Fin limier</h3><p>${sleuths.length?sleuths.map(W).join(' '):'Personne'}</p><p class="hint">${sleuths.length?Math.max(...Object.values(t.found))+' vérités trouvées':''}</p></div></div>
+${Room.isHost()?`<button class="big" data-sh="restart">Rejouer avec de nouvelles questions</button><button class="ghost wide" data-sh="lobby">Retour au salon (pour ajouter des joueurs)</button>`:`<p class="banner" style="margin-top:18px">${J.esc(Room.name(d.host))} peut relancer une partie.</p>`}`+foot;
+  }
+  const tag=`<p class="kick">Question ${ph.n+1} sur ${p.n}</p>`;
+  if(!inGame)return head+tag+`<div class="qcard"><h2 class="q">${qHTML(ph.n)}</h2></div><p class="banner" style="margin-top:16px">Tu as rejoint en cours de partie : tu joueras à la prochaine.</p>`+foot;
+  if(ph.ph==='write'){
+    const mine=(ph.r.lie||{})[me];
+    if(mine!=null)return head+tag+`<div class="qcard"><h2 class="q">${qHTML(ph.n)}</h2></div><p style="margin-top:16px;font-weight:800">Ton mensonge : « ${J.esc(mine)} ». Les autres écrivent le leur…</p>${Shell.wait(ph.order,ph.done,`r/r${ph.n}/fz1`)}`+foot;
+    return head+tag+`<div class="qcard"><h2 class="q">${qHTML(ph.n)}</h2></div>
+<form data-act="lie" style="margin-top:18px"><label class="field"><span>Ta fausse réponse, la plus crédible possible</span>
+<div class="form-row"><input class="input" id="lie-${ph.n}" maxlength="40" autocomplete="off" autocapitalize="off"><button>Valider</button></div></label></form>
+<p class="hint">Écris-la comme si c'était la vraie : même style, même longueur.</p>`+foot;
+  }
+  if(ph.ph==='vote'){
+    const mineV=(ph.r.vote||{})[me];
+    if(mineV!=null)return head+tag+`<div class="qcard"><h2 class="q">${qHTML(ph.n)}</h2></div><p style="margin-top:16px;font-weight:800">Vote enregistré. On attend les autres…</p>${Shell.wait(ph.order,ph.done,`r/r${ph.n}/fz2`,'a voté')}`+foot;
+    const opts=ph.opts.filter(o=>!o.authors.includes(me));
+    return head+tag+`<div class="qcard"><h2 class="q">${qHTML(ph.n)}</h2></div><p style="font-weight:800;margin:16px 0 8px">Laquelle est la vraie réponse ?</p>
+<div class="choices">${opts.map(o=>`<button class="choice" data-act="vote" data-k="${J.esc(o.key)}">${J.esc(o.text)}</button>`).join('')}</div>
+<p class="hint">Ta propre réponse n'apparaît pas.</p>`+foot;
+  }
+  // révélation
+  const votes=ph.r.vote||{},pts=roundPts(ph),t=totals(ph.n+1);
+  const byKey=k=>Object.keys(votes).filter(v=>votes[v]===k);
+  const sorted=[...ph.opts].sort((a,b)=>(a.truth?1:0)-(b.truth?1:0)||byKey(a.key).length-byKey(b.key).length);
+  const last=ph.n+1>=p.n;
+  return head+tag+`<div class="qcard"><h2 class="q">${J.esc(truth(ph.n)[0]).replace('___',`<span style="background:#ffe14d;padding:0 6px;border-radius:6px">${J.esc(truth(ph.n)[1])}</span>`)}</h2><p class="info">${J.esc(truth(ph.n)[2])}</p></div>
+<div class="list">${sorted.map(o=>{const vs=byKey(o.key);return `<div class="opt-rev ${o.truth?'true':''}"><b class="t">${J.esc(o.text)}${o.truth?'<span class="stamp">Vrai</span>':''}</b>
+<span class="meta">${o.truth?'La vraie réponse':`Mensonge de ${o.authors.map(a=>J.esc(Room.name(a))).join(' et ')}`} · ${vs.length?(o.truth?'Trouvée par ':'A piégé ')+vs.map(v=>J.esc(Room.name(v))).join(', '):(o.truth?'Personne ne l\'a trouvée':'N\'a piégé personne')}</span></div>`}).join('')}</div>
+<h2 style="margin-top:24px">Scores</h2>${scoreList(t.tot,pts)}
+<button class="big" data-act="next" data-n="${ph.n}">${last?'Voir le classement final':'Question suivante'}</button>`+foot;
+}
+async function act(a,ds){
+  const ph=phase(),me=Room.pid;
+  if(a==='lie'&&ph.ph==='write'){
+    const el=document.getElementById('lie-'+ph.n),txt=(el.value||'').trim().replace(/\s+/g,' ');
+    if(!txt){Shell.err='Écris une réponse.';Shell.render();return}
+    const t=truth(ph.n)[1];
+    if(J.close(txt,t)||J.norm(txt)===J.norm(t)){Shell.err='C\'est (presque) la vraie réponse ! Invente autre chose.';Shell.render();return}
+    Shell.err='';el.value='';await Room.put(`r/r${ph.n}/lie/${me}`,txt);
+  }else if(a==='vote'&&ph.ph==='vote'){
+    await Room.put(`r/r${ph.n}/vote/${me}`,ds.k);
+  }else if(a==='next'&&ph.ph==='reveal'&&+ds.n===Room.d.cur){
+    await Room.put('cur',ph.n+1);
+  }
+}
+Shell.init(G);
+}
+</script>
+</body>
+</html>

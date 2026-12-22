@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Top 10</title>
+<meta name="claude:search" content="Top 10 est un jeu coopératif en ligne : chaque manche, un thème comme « le pire cadeau de Noël ». Chaque joueur reçoit en secret un chiffre de 1 à 10 et répond sur son téléphone à la hauteur de ce chiffre ; le capitaine doit ensuite classer les réponses dans l'ordre. Parties par code à 4 lettres, violet et jaune.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Titan+One&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="commun.css">
+<style>
+:root{color-scheme:dark;--bg:#5b3df5;--ink:#ffffff;--card:#ffffff;--cink:#1d1640;--acc:#ffd23f;--acci:#1d1640;--line:#1d1640;--mute:#e3dcff;--cmute:#5a5478;--tf:"Titan One",Impact,sans-serif}
+.theme{background:var(--card);color:var(--cink);border:3px solid var(--line);border-radius:20px;box-shadow:6px 6px 0 var(--line);padding:18px}
+.theme h2{font-size:clamp(26px,6vw,38px);margin:0 0 10px}
+.scale{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;font-weight:700;font-size:15px;color:var(--cmute)}
+.scale b{font:18px var(--tf);color:var(--cink)}
+.mynum{display:flex;align-items:center;gap:16px;margin:18px 0 4px;font-weight:800;font-size:18px}
+.num{flex:none;display:grid;place-items:center;width:84px;height:84px;border-radius:20px;background:var(--acc);color:var(--acci);border:3px solid var(--line);box-shadow:5px 5px 0 var(--line);font:46px var(--tf)}
+.num.sm{width:44px;height:44px;border-radius:12px;font-size:22px;box-shadow:3px 3px 0 var(--line)}
+.num.ghost-n{background:#eee;color:#888}
+.ans{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;min-height:60px;border:3px solid var(--line);border-radius:14px;background:var(--card);color:var(--cink);font-weight:800;font-size:17px;box-shadow:4px 4px 0 var(--line)}
+.ans .txt{flex:1;overflow-wrap:anywhere}
+.ans .who{font-size:13px;color:var(--cmute)}
+.ans.ok{background:#c9f5d4}.ans.ko{background:#ffd1d1}
+.slot{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;border:3px dashed var(--line);font:20px var(--tf);color:var(--cmute)}
+.slot.on{border-style:solid;background:var(--acc);color:var(--acci)}
+.list{display:grid;gap:10px;margin-top:12px}
+.teamscore{font:clamp(64px,16vw,110px)/1 var(--tf);text-align:center}
+.mark{font:22px var(--tf);width:1.4em;text-align:center}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="db.js"></script>
+<script src="room.js"></script>
+<script>
+{
+// [thème, ce que vaut 1, ce que vaut 10]
+const BANK=[
+["Le pire cadeau de Noël","un peu décevant","catastrophe absolue"],
+["Le meilleur dessert","correct","le paradis"],
+["Le super-pouvoir le plus utile","gadget","indispensable"],
+["L'animal le plus effrayant","inoffensif","terrifiant"],
+["Le pire endroit pour passer ses vacances","bof","cauchemar"],
+["La meilleure excuse pour arriver en retard","peu crédible","imparable"],
+["Le métier le plus dangereux","tranquille","risque mortel"],
+["Le pire prénom pour un chien","un peu bizarre","honte au parc"],
+["Le plat le plus difficile à cuisiner","enfantin","réservé aux chefs étoilés"],
+["La meilleure raison de se lever le matin","faible","irrésistible"],
+["L'objet le plus utile sur une île déserte","inutile","vital"],
+["Le pire bruit à entendre la nuit","agaçant","glaçant"],
+["Le film le plus triste","une larme","inconsolable"],
+["La plus grosse dépense inutile","petite folie","ruine"],
+["Le pire talent à montrer dans un concours","gênant","légendaire"],
+["Le meilleur moyen de transport","pénible","le rêve"],
+["La pire odeur","désagréable","insoutenable"],
+["La chose la plus difficile à garder secrète","facile","impossible"],
+["La meilleure activité un dimanche pluvieux","on s'ennuie","journée parfaite"],
+["Le pire déguisement pour un mariage","original","scandale"],
+["Le personnage historique le plus intéressant à rencontrer","bof","fascinant"],
+["La pire chose à oublier en partant en vacances","sans importance","drame"],
+["Le meilleur compliment","gentil","inoubliable"],
+["La phrase la plus gênante à dire à ses beaux-parents","maladroite","impardonnable"],
+["Le sport le plus fatigant","balade","épuisement total"],
+["Le meilleur souvenir à rapporter de voyage","attrape-touriste","trésor"],
+["La pire chose à trouver dans son assiette","surprenant","on quitte la table"],
+["Le plus beau paysage du monde","joli","à couper le souffle"],
+["Le pire voisin possible","un peu bruyant","il faut déménager"],
+["Le plus gros mensonge qu'on puisse raconter à un enfant","innocent","traumatisant"],
+["La meilleure invention de l'histoire","gadget","a changé le monde"],
+["La pire chanson pour un premier rendez-vous","maladroite","fuite immédiate"],
+["L'émission de télé la plus addictive","on zappe","impossible de décrocher"],
+["Le pire temps pour un pique-nique","pas idéal","catastrophe"],
+["La chose la plus chère qu'on puisse offrir","petit cadeau","fortune"],
+["La meilleure garniture de pizza","acceptable","divine"],
+["Le pire endroit pour s'endormir","inconfortable","dangereux"],
+["La compétence la plus utile dans la vie","accessoire","essentielle"],
+["Le pire message à envoyer par erreur à son patron","embarrassant","licenciement"],
+["Le meilleur jeu de société","on s'ennuie","culte"],
+["La tâche ménagère la plus pénible","ça passe","corvée suprême"],
+["La pire chose à dire à un arbitre","agaçant","carton rouge direct"],
+["Le meilleur cadeau pour mamie","attention gentille","elle en pleure de joie"],
+["L'aliment le plus bizarre qu'on ose manger","original","il faut du courage"],
+["Le pire moment pour avoir le hoquet","pas grave","désastre"]
+];
+const LAPS=[1,2];
+const G={
+  size:BANK.length,id:'top10',name:'Top 10',min:3,
+  tagline:'Un thème, un chiffre secret de 1 à 10 pour chacun, et des réponses à la hauteur. Le capitaine doit tout remettre dans l\'ordre.',
+  art:`<svg viewBox="0 0 340 230" role="img" aria-label="Une échelle de 1 à 10 et des cartes chiffrées">
+${[1,3,5,7,10].map((n,i)=>`<g transform="translate(${18+i*62} ${150-i*26})"><rect width="54" height="${60+i*26}" rx="10" fill="#1d1640" transform="translate(6 6)"/><rect width="54" height="${60+i*26}" rx="10" fill="${['#ffffff','#ffe7a3','#ffd23f','#ffb020','#ff7a2f'][i]}" stroke="#1d1640" stroke-width="5"/><text x="27" y="40" text-anchor="middle" font-family="Titan One,Impact" font-size="${n===10?26:30}" fill="#1d1640">${n}</text></g>`).join('')}
+<path transform="translate(40 50) scale(1.3)" d="M0-12L3-3 12 0 3 3 0 12-3 3-12 0-3-3Z" fill="#ffd23f" stroke="#1d1640" stroke-width="2"/><path transform="translate(150 40)" d="M0-9L2-2 9 0 2 2 0 9-2 2-9 0-2-2Z" fill="#fff"/>
+</svg>`,
+  how:[['Ton chiffre','Chaque manche, un capitaine et un thème. Les autres reçoivent en secret un chiffre de 1 (le moins) à 10 (le plus).'],['Ta réponse','Chacun écrit une réponse au thème, à la hauteur de son chiffre, sans jamais le dire.'],['Le classement','Le capitaine classe les réponses de la plus faible à la plus forte. Chaque réponse bien placée rapporte un point à l\'équipe.']],
+  defaults:{laps:1},
+  options:c=>`<div class="opt"><div><b>Manches</b><small>Chacun est capitaine une ou deux fois</small></div><div class="seg">${LAPS.map(v=>`<button type="button" data-sh="cfg" data-k="laps" data-v="${v}" class="${c.laps===v?'on':''}">${v===1?'1 tour':'2 tours'}</button>`).join('')}</div></div>`,
+  cfgText:c=>`${c.laps===2?'2 tours':'1 tour'} de capitaines · jeu coopératif · 3 à 11 joueurs`,
+  plan(c,order,used){order=order.slice(0,11);const n=Math.min(BANK.length,order.length*(c.laps||1));const t=J.pick(BANK,n,used);return{order,t,n:t.length,seed:Math.random().toString(36).slice(2,8),used:t}},
+  key(){return phase().ph+Room.d.cur},
+  render,act
+};
+const R=n=>((Room.d.r||{})['r'+n])||{};
+const T=n=>BANK[Room.d.plan.t[n]];
+const cap=n=>{const o=Room.d.plan.order;return o[n%o.length]};
+const others=n=>Room.d.plan.order.filter(p=>p!==cap(n));
+function nums(n){const o=others(n),s=J.sshuffle([1,2,3,4,5,6,7,8,9,10],Room.code+'-'+Room.d.plan.seed+'-'+n),m={};o.forEach((p,i)=>m[p]=s[i]);return m}
+let pick=[],pickKey='';
+function phase(){
+  const d=Room.d,p=d.plan,n=d.cur||0;
+  if(n>=p.n)return{ph:'end',n};
+  const r=R(n),a=r.a||{},ot=others(n),done=new Set(ot.filter(x=>a[x]!=null));
+  if(!r.fz1&&done.size<ot.length)return{ph:'write',n,r,ot,done};
+  const keep=new Set(r.fz1||ot),answers=ot.filter(x=>keep.has(x)&&a[x]!=null);
+  if(!r.ord)return{ph:'order',n,r,answers};
+  return{ph:'reveal',n,r,answers};
+}
+function grade(n,r){
+  const m=nums(n),ord=r.ord||[],sorted=[...ord].sort((x,y)=>m[x]-m[y]);
+  return ord.map((pid,i)=>({pid,ok:m[pid]===m[sorted[i]]}));
+}
+function totals(upto){let s=0,t=0;for(let n=0;n<upto;n++){const g=grade(n,R(n));s+=g.filter(x=>x.ok).length;t+=g.length}return{s,t}}
+const W=(pid,s=24)=>`<span class="who">${J.av(Room.idx(pid),Room.name(pid),s)}${J.esc(Room.name(pid))}</span>`;
+const themeBox=n=>{const t=T(n);return `<div class="theme"><h2>${J.esc(t[0])}</h2><div class="scale"><b>1</b><span>${J.esc(t[1])}</span><b>10</b><span>${J.esc(t[2])}</span></div></div>`};
+function render(){
+  const ph=phase(),d=Room.d,p=d.plan,me=Room.pid,inGame=p.order.includes(me);
+  const head=`${Shell.top()}<section class="band screen"><div class="narrow">`;
+  const foot=`${Shell.err?`<p class="err">${J.esc(Shell.err)}</p>`:''}</div></section>`;
+  if(ph.ph==='end'){
+    const t=totals(p.n),f=t.t?t.s/t.t:0;
+    const msg=f===1?'Sans faute ! Vous lisez dans les pensées.':f>=.75?'Superbe entente !':f>=.5?'Belle performance d\'équipe.':f>=.3?'Pas mal, mais vos échelles divergent.':'Chacun son échelle de valeurs…';
+    const rows=Array.from({length:p.n},(_,n)=>{const g=grade(n,R(n));return `<div class="score-row"><span class="rk">${g.filter(x=>x.ok).length}</span><span><b>${J.esc(T(n)[0])}</b><br><span class="hint" style="color:var(--cmute)">capitaine : ${J.esc(Room.name(cap(n)))}</span></span><span>/ ${g.length}</span></div>`}).join('');
+    return head+`<p class="kick center">Score de l'équipe</p><div class="teamscore">${t.s}<span style="font-size:.4em"> / ${t.t}</span></div><h2 class="center">${msg}</h2>
+<div class="score-list" style="margin-top:16px">${rows}</div>
+${Room.isHost()?`<button class="big" data-sh="restart">Rejouer avec de nouveaux thèmes</button><button class="ghost wide" data-sh="lobby">Retour au salon (pour ajouter des joueurs)</button>`:`<p class="banner" style="margin-top:18px">${J.esc(Room.name(d.host))} peut relancer une partie.</p>`}`+foot;
+  }
+  const c=cap(ph.n),amC=c===me,m=nums(ph.n);
+  const tag=`<p class="kick">Manche ${ph.n+1} sur ${p.n} · capitaine : ${J.esc(Room.name(c))}</p>`;
+  if(!inGame)return head+tag+themeBox(ph.n)+`<p class="banner" style="margin-top:16px">Tu as rejoint en cours de partie : tu joueras à la prochaine.</p>`+foot;
+  if(ph.ph==='write'){
+    if(amC)return head+tag+themeBox(ph.n)+`<h2 style="margin-top:20px">Tu es capitaine !</h2><p>Les autres écrivent leurs réponses selon leur chiffre secret. Tu devras ensuite les classer.</p>${Shell.wait(ph.ot,ph.done,`r/r${ph.n}/fz1`)}`+foot;
+    const mine=(ph.r.a||{})[me];
+    const numBox=`<div class="mynum"><span class="num">${m[me]}</span><span>Ton chiffre secret. Ne le dis à personne !</span></div>`;
+    if(mine!=null)return head+tag+themeBox(ph.n)+numBox+`<p style="font-weight:800">Ta réponse : « ${J.esc(mine)} ». On attend les autres…</p>${Shell.wait(ph.ot,ph.done,`r/r${ph.n}/fz1`)}`+foot;
+    return head+tag+themeBox(ph.n)+numBox+`<form data-act="ans"><label class="field"><span>Ta réponse, à la hauteur de ton chiffre</span><div class="form-row"><input class="input" id="t10-${ph.n}" maxlength="60" autocomplete="off"><button>Valider</button></div></label></form>`+foot;
+  }
+  const a=ph.r.a||{};
+  if(ph.ph==='order'){
+    const list=J.sshuffle(ph.answers,Room.code+'-o'+ph.n);
+    if(!amC)return head+tag+themeBox(ph.n)+`<h2 style="margin-top:20px">${J.esc(Room.name(c))} classe les réponses…</h2>
+<div class="list">${list.map(pid=>`<div class="ans"><span class="txt">${J.esc(a[pid])}${pid===me?` <span class="who">(toi, ${m[me]})</span>`:''}</span></div>`).join('')}</div>`+foot;
+    const k=Room.code+ph.n;if(pickKey!==k){pick=[];pickKey=k}
+    pick=pick.filter(x=>ph.answers.includes(x));
+    return head+tag+themeBox(ph.n)+`<h2 style="margin-top:20px">Classe les réponses</h2><p>Touche-les dans l'ordre, de la plus faible (1) à la plus forte (10). Touche à nouveau pour annuler.</p>
+<div class="list">${list.map(pid=>{const i=pick.indexOf(pid);return `<button class="ans" data-act="pick" data-p="${pid}"><span class="slot ${i>=0?'on':''}">${i>=0?i+1:''}</span><span class="txt">${J.esc(a[pid])}</span></button>`}).join('')}</div>
+<button class="big" data-act="order" data-n="${ph.n}" ${pick.length===ph.answers.length&&pick.length?'':'disabled'}>${pick.length===ph.answers.length?'Valider ce classement':`Encore ${ph.answers.length-pick.length} à placer`}</button>
+${pick.length?`<button class="ghost wide" data-act="reset">Recommencer</button>`:''}`+foot;
+  }
+  const g=grade(ph.n,ph.r),ok=g.filter(x=>x.ok).length,t=totals(ph.n+1),last=ph.n+1>=p.n;
+  return head+tag+themeBox(ph.n)+`<h2 style="margin-top:20px">${ok} sur ${g.length} bien placée${ok>1?'s':''}</h2>
+<p class="hint">Classement de ${J.esc(Room.name(c))}, de la plus faible à la plus forte :</p>
+<div class="list">${g.map((x,i)=>`<div class="ans ${x.ok?'ok':'ko'}"><span class="mark">${x.ok?'✓':'✗'}</span><span class="txt">${J.esc(a[x.pid])}<br><span class="who">${J.esc(Room.name(x.pid))}</span></span><span class="num sm">${m[x.pid]}</span></div>`).join('')}</div>
+<p class="banner" style="margin-top:18px">Score de l'équipe : ${t.s} / ${t.t}</p>
+<button class="big" data-act="next" data-n="${ph.n}">${last?'Voir le score final':'Manche suivante'}</button>`+foot;
+}
+async function act(a,ds){
+  const ph=phase(),me=Room.pid;
+  if(a==='ans'&&ph.ph==='write'){
+    const el=document.getElementById('t10-'+ph.n),t=(el.value||'').trim().replace(/\s+/g,' ');
+    if(!t){Shell.err='Écris une réponse.';Shell.render();return}
+    Shell.err='';el.value='';await Room.put(`r/r${ph.n}/a/${me}`,t);
+  }else if(a==='pick'&&ph.ph==='order'&&cap(ph.n)===me){
+    const i=pick.indexOf(ds.p);if(i>=0)pick.splice(i,1);else pick.push(ds.p);Shell.render();
+  }else if(a==='reset'){pick=[];Shell.render()}
+  else if(a==='order'&&ph.ph==='order'&&cap(ph.n)===me&&+ds.n===Room.d.cur){
+    if(pick.length!==ph.answers.length)return;
+    await Room.put(`r/r${ph.n}/ord`,pick.slice());pick=[];
+  }else if(a==='next'&&ph.ph==='reveal'&&+ds.n===Room.d.cur){
+    await Room.put('cur',ph.n+1);
+  }
+}
+Shell.init(G);
+}
+</script>
+</body>
+</html>
