@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Tour de table</title>
+<meta name="claude:search" content="Tour de table est un quiz de culture générale difficile en 50 niveaux de 10 questions à choix multiples, sur dix thèmes : histoire, géographie, sciences, nature, arts, musique, cinéma, sport, cuisine et langue française. Chacun joue le même niveau sur son téléphone ; les résultats sont enregistrés pour un classement par niveau et un classement général. Joker 50/50 et anecdotes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#ffcf3f;--ink:#1d1a2e;--card:#ffffff;--soft:#fff4cc;--line:#1d1a2e;--muted:#5a5470;--acc:#5b3df5;--ok:#1f9d55;--ko:#e0413a}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1b1533;--ink:#f6f1ff;--card:#2a2250;--soft:#352c63;--line:#0e0a1f;--muted:#bdb4dc}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark;--bg:#1b1533;--ink:#f6f1ff;--card:#2a2250;--soft:#352c63;--line:#0e0a1f;--muted:#bdb4dc}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-appearance:none;appearance:none}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.logo{display:flex;align-items:center;gap:10px;font-family:Fredoka;font-weight:700;font-size:24px;border:0;background:none;padding:0}
+.logo svg{width:38px;height:38px}
+.btn{border:3px solid var(--line);background:var(--card);border-radius:14px;padding:10px 18px;min-height:48px;font-weight:800;box-shadow:0 4px 0 var(--line);transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.btn.main{background:var(--acc);color:#fff;font-size:19px;padding:12px 24px}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.panel{background:var(--card);border:3px solid var(--line);border-radius:24px;padding:22px;box-shadow:0 6px 0 var(--line)}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center}
+.hero h1{font-size:clamp(38px,6.5vw,60px)}
+.hero p{font-size:18px;max-width:34em;margin:12px 0 0}
+#table{width:100%;max-width:400px;display:block;margin:0 auto}
+.name{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:20px}
+.name label{font-weight:800}
+.name input{border:3px solid var(--line);border-radius:14px;padding:10px 14px;min-height:50px;background:var(--card);font-size:18px;flex:1 1 200px;max-width:320px}
+h2.sec{font-size:28px;margin:34px 0 14px}
+.levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.lvl{border:3px solid var(--line);border-radius:20px;background:var(--card);box-shadow:0 5px 0 var(--line);padding:14px 14px 12px;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:120px}
+.lvl:active{transform:translateY(3px);box-shadow:0 2px 0 var(--line)}
+.lvl b{font-family:Fredoka;font-size:15px;color:var(--muted);font-weight:600}
+.lvl strong{font-family:Fredoka;font-size:44px;line-height:1}
+.lvl small{font-weight:700;font-size:14px;color:var(--muted);margin-top:auto}
+.lvl em{font-style:normal;font-weight:800;font-size:13px;color:var(--acc)}
+.lvl.done{background:var(--soft)}
+.lvl.done small{color:var(--ink)}
+.cmp{margin-top:24px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.hint{color:var(--muted);font-size:15px;margin:8px 0 0}
+.note{border:3px dashed var(--line);border-radius:16px;padding:12px 14px;background:var(--soft);font-weight:700;margin:0 0 18px}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px}
+.tag{display:inline-block;border-radius:99px;padding:6px 14px;color:#fff;font-weight:800;font-size:15px;border:2px solid var(--line)}
+.prog{flex:1 1 160px;display:flex;gap:4px}
+.prog i{flex:1;height:12px;border:2px solid var(--line);border-radius:99px;background:var(--card)}
+.prog i.ok{background:var(--ok)}.prog i.ko{background:var(--ko)}.prog i.now{background:var(--acc)}
+.qcard{padding:26px 24px 22px}
+.who{font-family:Fredoka;font-size:19px;margin-bottom:8px;color:var(--muted)}
+.q{font-family:Fredoka;font-weight:600;font-size:clamp(23px,4vw,33px);line-height:1.2;margin:0 0 22px}
+.ans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ans button{display:flex;align-items:center;gap:12px;text-align:left;border:3px solid var(--line);border-radius:16px;background:var(--soft);padding:14px 16px;min-height:64px;font-weight:700;font-size:18px;box-shadow:0 4px 0 var(--line)}
+.ans button span{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--line);color:#fff;font-family:Fredoka}
+.ans button.good{background:var(--ok);color:#fff}
+.ans button.bad{background:var(--ko);color:#fff}
+.ans button.gone{visibility:hidden}
+.ans button.dim{opacity:.5}
+.ans button:disabled{cursor:default}
+.tools{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px;align-items:center}
+.res{margin-top:18px;border-radius:16px;padding:16px 18px;border:3px solid var(--line);background:var(--soft)}
+.res h3{font-size:24px;margin-bottom:4px}
+.res.okk h3{color:var(--ok)}.res.koo h3{color:var(--ko)}
+.res p{margin:0}
+.end{text-align:center}
+.big{font-family:Fredoka;font-size:clamp(70px,14vw,120px);line-height:1;margin:10px 0}
+.big span{font-size:.4em;color:var(--muted)}
+.dots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0 18px}
+.dots i{width:22px;height:22px;border-radius:7px;border:2px solid var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.board{text-align:left;max-width:620px;margin:0 auto}
+.board h3{font-size:22px;margin:22px 0 8px}
+.board ol{list-style:none;margin:0;padding:0}
+.board li{display:grid;grid-template-columns:36px minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:10px 12px;border:2px solid var(--line);border-radius:14px;background:var(--card);margin-bottom:8px}
+.board li .rk{font-family:Fredoka;font-size:22px}
+.board li.me{outline:3px solid var(--acc);outline-offset:1px}
+.board .sc{font-family:Fredoka;font-size:22px}
+.board .tm{color:var(--muted);font-size:14px;font-weight:700}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 4px;align-items:center}
+.tabs button{border:3px solid var(--line);border-radius:12px;background:var(--card);min-height:44px;padding:0 14px;font-weight:800}
+.tabs button.on{background:var(--acc);color:#fff}
+.tabs select{border:3px solid var(--line);border-radius:12px;background:var(--card);min-height:44px;padding:0 10px;font-weight:800;font-size:16px}
+.hide{display:none!important}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}#table{max-width:300px}}
+@media(max-width:560px){.ans{grid-template-columns:minmax(0,1fr)}.qcard{padding:20px 16px 18px}.levels{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:no-preference){.pop{animation:pop .28s ease-out}@keyframes pop{from{transform:scale(.97);opacity:0}to{transform:none;opacity:1}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <button class="logo" id="home-btn"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="#5b3df5" stroke="#1d1a2e" stroke-width="3"/><circle cx="20" cy="20" r="7" fill="#ffcf3f" stroke="#1d1a2e" stroke-width="3"/></svg>Tour de table</button>
+  <button class="btn hide" id="quit">Quitter le niveau</button>
+</header>
+
+<main>
+  <section id="home">
+    <div class="hero">
+      <div>
+        <h1>50 niveaux de culture générale, et toute la famille au classement</h1>
+        <p>Chaque niveau, ce sont 10 questions difficiles sur 10 thèmes, les mêmes pour tout le monde. Chacun joue sur son téléphone ; les scores sont enregistrés et comparés automatiquement.</p>
+        <div class="name"><label for="pname">Ton prénom</label><input id="pname" maxlength="16" placeholder="Ex. Dams" autocomplete="off"></div>
+        <p class="hint">Garde toujours le même prénom : c'est lui qui t'identifie dans les classements.</p>
+      </div>
+      <svg id="table" viewBox="0 0 400 400" role="img" aria-label="Les dix thèmes du jeu"></svg>
+    </div>
+    <h2 class="sec">Choisis un niveau</h2>
+    <p class="hint hide" id="nodb"></p>
+    <div class="levels" id="levels"></div>
+    <div class="cmp"><button class="btn main" id="go-cmp">Voir les classements</button><span class="hint">Un classement par niveau, et un classement général.</span></div>
+  </section>
+
+  <section id="play" class="hide"></section>
+  <section id="end" class="hide"></section>
+  <section id="cmp" class="hide"></section>
+</main>
+</div>
+
+<script src="db.js"></script>
+<script src="questions.js"></script>
+<script>
+{
+const NLV=Math.min(...THEMES.map(t=>t.q.length));
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const shuffle=(a,r)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const fmt=s=>s<60?`${s} s`:`${Math.floor(s/60)} min ${String(s%60).padStart(2,"0")} s`;
+const clean=n=>(n||"").replace(/[\[\]:\n.#$\/]/g,"").trim().slice(0,16);
+
+/* Les 10 questions d'un niveau : la n-ième de chaque thème, dans un ordre fixe pour tous */
+function levelQs(L){
+  const r=rng(L*7919+13);
+  return shuffle(THEMES.map(t=>{const q=t.q[L-1];return{t,q:q[0],good:q[1],bad:q.slice(2,5),info:q[5]}}),r)
+    .map((x,i)=>{const r2=rng(L*1000+i);return{...x,opts:shuffle([x.good,...x.bad],r2),half:shuffle(x.bad,r2).slice(0,2)}});
+}
+
+let S, ALL=null, allErr=false;
+const mine=()=>store.get("tdt-mine",{});
+const me=()=>clean($("pname").value);
+
+/* ----- Base de données : résultats partagés ----- */
+// quiz/results/L<n>/<prénom> = {name, score, time, at}
+async function loadAll(){
+  if(!DB.ok())return;
+  try{ALL=(await DB.get("quiz/results"))||{};allErr=false}catch(e){allErr=true}
+}
+const levelRows=L=>Object.values((ALL||{})["L"+L]||{}).filter(r=>r&&typeof r.score==="number");
+async function pushResult(L,r){
+  const path=`quiz/results/L${L}/${DB.key(r.name)}`;
+  const cur=await DB.get(path);
+  if(cur&&typeof cur.score==="number")return "exists";
+  await DB.put(path,{name:r.name,score:r.score,time:r.time,at:Date.now()});
+  return "saved";
+}
+async function flushPending(){
+  if(!DB.ok())return;
+  const p=store.get("tdt-pending",[]);if(!p.length)return;
+  const left=[];
+  for(const x of p){try{await pushResult(x.L,x.r)}catch(e){left.push(x)}}
+  store.set("tdt-pending",left);
+}
+
+function drawTable(){
+  const n=THEMES.length,cx=200,cy=200,R=170,r=82;let s="";
+  THEMES.forEach((t,i)=>{
+    const a0=(i/n)*2*Math.PI-Math.PI/2,a1=((i+1)/n)*2*Math.PI-Math.PI/2,p=(a,rr)=>[cx+rr*Math.cos(a),cy+rr*Math.sin(a)].map(v=>v.toFixed(1)).join(" ");
+    s+=`<path d="M ${p(a0,r)} L ${p(a0,R)} A ${R} ${R} 0 0 1 ${p(a1,R)} L ${p(a1,r)} A ${r} ${r} 0 0 0 ${p(a0,r)} Z" fill="${t.color}" stroke="var(--line)" stroke-width="3"/>`;
+    const am=(a0+a1)/2,x=cx+(R+r)/2*Math.cos(am),y=cy+(R+r)/2*Math.sin(am);
+    s+=`<text x="${x.toFixed(1)}" y="${(y+7).toFixed(1)}" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="20" fill="#fff">${esc(t.name[0])}</text>`;
+  });
+  $("table").innerHTML=`<circle cx="200" cy="200" r="186" fill="var(--card)" stroke="var(--line)" stroke-width="4"/>`+s+
+    `<circle cx="200" cy="200" r="${r}" fill="var(--soft)" stroke="var(--line)" stroke-width="3"/><text x="200" y="200" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="54" fill="var(--ink)">${NLV}</text><text x="200" y="228" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="16" fill="var(--muted)">niveaux</text>`;
+}
+function renderHome(){
+  const m=mine();
+  $("nodb").classList.toggle("hide",DB.ok()&&!allErr);
+  $("nodb").textContent=!DB.ok()?"La base de données n'est pas encore configurée : tes scores restent sur ce téléphone.":"Impossible de joindre la base de données pour l'instant : tes scores seront envoyés plus tard.";
+  $("levels").innerHTML=Array.from({length:NLV},(_,i)=>{const L=i+1,r=m[L],n=levelRows(L).length;
+    return `<button class="lvl ${r?"done":""}" data-l="${L}"><b>Niveau</b><strong>${L}</strong>${n?`<em>${n} joueur${n>1?"s":""}</em>`:""}<small>${r?`Ton score : ${r.score}/10 · ${fmt(r.time)}`:"Pas encore joué"}</small></button>`}).join("");
+  drawTable();
+}
+$("levels").onclick=e=>{const b=e.target.closest("button");if(b)startLevel(+b.dataset.l)};
+$("pname").value=store.get("tdt-name","");
+$("pname").addEventListener("input",()=>store.set("tdt-name",clean($("pname").value)));
+
+function startLevel(L){
+  if(!me()){$("pname").focus();$("pname").placeholder="Écris ton prénom d'abord";return}
+  S={phase:"play",L,i:0,answers:[],time:0,picked:null,half:false,joker:true,shownAt:Date.now()};
+  show();window.scrollTo(0,0);
+}
+function renderPlay(){
+  const qs=levelQs(S.L),x=qs[S.i],done=S.picked!==null,ok=done&&S.picked===x.good;
+  $("play").innerHTML=`
+    <div class="meta"><span class="tag" style="background:${x.t.color}">${esc(x.t.name)}</span>
+      <div class="prog" aria-label="Avancement">${qs.map((_,k)=>`<i class="${k<S.answers.length?(S.answers[k]?"ok":"ko"):k===S.i?"now":""}"></i>`).join("")}</div>
+      <strong>Niveau ${S.L} · ${S.i+1}/10</strong></div>
+    <div class="panel qcard pop">
+      <div class="who">Question ${S.i+1}</div>
+      <p class="q">${esc(x.q)}</p>
+      <div class="ans">${x.opts.map((o,k)=>{
+        let cl=S.half&&x.half.includes(o)?"gone":"";
+        if(done){if(o===x.good)cl="good";else if(o===S.picked)cl="bad";else cl+=" dim"}
+        return `<button data-k="${k}" class="${cl}" ${done?"disabled":""}><span>${"ABCD"[k]}</span>${esc(o)}</button>`}).join("")}</div>
+      ${done?`<div class="res ${ok?"okk":"koo"}"><h3>${ok?"Bonne réponse !":"Raté !"}</h3><p>${ok?"":`La réponse était <strong>${esc(x.good)}</strong>. `}${esc(x.info)}</p></div>`:""}
+      <div class="tools">
+        ${done?"<span></span>":`<button class="btn" id="joker" ${S.joker?"":"disabled"}>${S.joker?"Joker 50/50 (1 par niveau)":S.half?"Joker utilisé ici":"Joker déjà utilisé"}</button>`}
+        ${done?`<button class="btn main" id="next">${S.i===9?"Voir mon score":"Question suivante"}</button>`:""}
+      </div>
+    </div>`;
+  $("play").querySelectorAll(".ans button").forEach(b=>b.onclick=()=>{
+    if(S.picked!==null)return;
+    S.picked=x.opts[+b.dataset.k];S.answers.push(S.picked===x.good);
+    S.time+=Math.max(1,Math.round((Date.now()-S.shownAt)/1000));show();
+  });
+  if($("joker"))$("joker").onclick=()=>{if(S.joker){S.joker=false;S.half=true;show()}};
+  if($("next")){$("next").focus();$("next").onclick=()=>{
+    if(S.i===9){finish();return}
+    S.i++;S.picked=null;S.half=false;S.shownAt=Date.now();show();window.scrollTo(0,0)}}
+}
+async function finish(){
+  const score=S.answers.filter(Boolean).length,m=mine(),first=!m[S.L];
+  const r={score,time:S.time,name:me()};
+  if(first){m[S.L]=r;store.set("tdt-mine",m)}
+  S.phase="end";S.score=score;S.first=first;S.save=DB.ok()?(first?"saving":"old"):"nodb";show();window.scrollTo(0,0);
+  if(!DB.ok())return;
+  if(first){
+    try{const st=await pushResult(S.L,r);S.save=st}
+    catch(e){S.save="pending";const p=store.get("tdt-pending",[]);p.push({L:S.L,r});store.set("tdt-pending",p)}
+  }
+  await loadAll();
+  if(S.phase==="end")show();
+}
+function li(r,i,extra){
+  return `<li class="${r.name===me()?"me":""}"><span class="rk">${i+1}</span><strong>${esc(r.name)}</strong><span class="tm">${fmt(r.time)}${extra||""}</span><span class="sc">${r.score}</span></li>`;
+}
+const sortR=a=>a.slice().sort((x,y)=>y.score-x.score||x.time-y.time);
+function levelBoard(L){
+  const rows=sortR(levelRows(L));
+  return rows.length?`<ol>${rows.map((r,i)=>li(r,i)).join("")}</ol>`:`<p class="hint">Personne n'a encore joué ce niveau.</p>`;
+}
+function renderEnd(){
+  const off=mine()[S.L];
+  const msg=S.score>=9?"Impressionnant !":S.score>=7?"Très solide.":S.score>=5?"Pas mal du tout.":"Ce niveau était coriace.";
+  const st={saving:"Enregistrement de ton score…",saved:"Score enregistré dans le classement.",exists:"Un score à ton prénom existait déjà pour ce niveau : c'est le premier qui compte.",pending:"Pas de connexion à la base : ton score sera envoyé à ta prochaine visite.",nodb:"La base de données n'est pas configurée : ton score reste sur ce téléphone.",old:`Tu avais déjà joué ce niveau : c'est ton premier score (${off.score}/10) qui compte.`}[S.save];
+  $("end").innerHTML=`<div class="panel end pop">
+    <h1 style="font-size:clamp(30px,5vw,44px)">Niveau ${S.L} terminé. ${msg}</h1>
+    <div class="big">${S.score}<span>/10</span></div>
+    <div class="dots">${S.answers.map(a=>`<i style="background:${a?"var(--ok)":"var(--ko)"}"></i>`).join("")}</div>
+    <p style="margin:0;font-weight:700">Temps de réponse : ${fmt(S.time)}</p>
+    <p class="hint">${st}</p>
+    ${DB.ok()?`<div class="board"><h3>Classement du niveau ${S.L}</h3>${S.save==="saving"?`<p class="hint">Chargement…</p>`:levelBoard(S.L)}</div>`:""}
+    <div class="row" style="margin-top:18px">
+      ${S.L<NLV?`<button class="btn main" id="nextlvl">Niveau ${S.L+1}</button>`:""}
+      <button class="btn" id="tocmp">Tous les classements</button></div>
+  </div>`;
+  if($("nextlvl"))$("nextlvl").onclick=()=>startLevel(S.L+1);
+  $("tocmp").onclick=()=>openCmp(S.L);
+}
+function general(){
+  const tot={};
+  Object.entries(ALL||{}).forEach(([k,lv])=>Object.values(lv||{}).forEach(r=>{
+    if(!r||typeof r.score!=="number")return;
+    const t=tot[r.name]=tot[r.name]||{name:r.name,score:0,time:0,n:0};
+    t.score+=r.score;t.time+=r.time;t.n++;
+  }));
+  return Object.values(tot);
+}
+function renderCmp(){
+  const played=Array.from({length:NLV},(_,i)=>i+1).filter(L=>levelRows(L).length);
+  const view=S.view||"all";
+  let body;
+  if(!DB.ok())body=`<p class="hint">La base de données n'est pas encore configurée : les classements partagés apparaîtront dès qu'elle le sera.</p>`;
+  else if(ALL===null)body=`<p class="hint">${allErr?"Impossible de joindre la base de données. Réessaie dans un instant.":"Chargement…"}</p>`;
+  else if(view==="all"){
+    const g=general().sort((x,y)=>y.score-x.score||y.n-x.n||x.time-y.time);
+    body=g.length?`<h3>Classement général</h3><p class="hint" style="margin:-4px 0 8px">Total des points sur tous les niveaux joués.</p><ol>${g.map((r,i)=>li(r,i,` · ${r.n} niveau${r.n>1?"x":""}`)).join("")}</ol>`:`<p class="hint">Aucun score pour l'instant. Lance un niveau !</p>`;
+  }else body=`<h3>Niveau ${view}</h3>${levelBoard(+view)}`;
+  $("cmp").innerHTML=`<div class="panel">
+    <h1 style="font-size:clamp(32px,5vw,46px)">Classements</h1>
+    <div class="tabs"><button id="tab-all" class="${view==="all"?"on":""}">Général</button>
+      <select id="tab-lvl" aria-label="Choisir un niveau"><option value="">Par niveau…</option>${Array.from({length:NLV},(_,i)=>i+1).map(L=>`<option value="${L}" ${String(view)===String(L)?"selected":""}>Niveau ${L}${levelRows(L).length?` · ${levelRows(L).length} joueur${levelRows(L).length>1?"s":""}`:""}</option>`).join("")}</select>
+      <button id="refresh">Actualiser</button></div>
+    <div class="board" style="max-width:none">${body}</div>
+    ${played.length&&view==="all"?`<p class="hint">Niveaux déjà joués : ${played.join(", ")}.</p>`:""}
+    <p class="hint">À score égal, le plus rapide passe devant.</p>
+  </div>`;
+  $("tab-all").onclick=()=>{S.view="all";show()};
+  $("tab-lvl").onchange=e=>{if(e.target.value){S.view=e.target.value;show()}};
+  $("refresh").onclick=async()=>{ALL=null;show();await loadAll();show()};
+}
+async function openCmp(view){S={phase:"cmp",view:view||"all"};show();window.scrollTo(0,0);await loadAll();if(S.phase==="cmp")show()}
+$("go-cmp").onclick=()=>openCmp("all");
+$("home-btn").onclick=()=>{if(S.phase!=="play"){S={phase:"home"};show();loadAll().then(()=>{if(S.phase==="home")show()})}};
+$("quit").onclick=()=>{const b=$("quit");if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Sûr ? Ton score ne sera pas gardé";setTimeout(()=>{delete b.dataset.sure;b.textContent="Quitter le niveau"},3000);return}delete b.dataset.sure;b.textContent="Quitter le niveau";S={phase:"home"};show()};
+
+function show(){
+  for(const id of ["home","play","end","cmp"])$(id).classList.toggle("hide",S.phase!==id);
+  $("quit").classList.toggle("hide",S.phase!=="play");
+  ({home:renderHome,play:renderPlay,end:renderEnd,cmp:renderCmp})[S.phase]();
+}
+function boot(d){
+  S=d&&d.phase?d:{phase:"home"};if(S.phase==="play")S.shownAt=Date.now();if(S.phase==="end"&&S.save==="saving")S.save="saved";show();
+  flushPending().then(loadAll).then(()=>{if(S.phase!=="play")show()});
+}
+const hot=window.claude?.hot;
+if(hot){hot.snapshot(()=>S);hot.ready?hot.ready(boot):boot(hot.data)}else boot(null);
+}
+</script>
+</body>
+</html>

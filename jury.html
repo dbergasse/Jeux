@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Le jury a parlé</title>
-<meta name="claude:search" content="Jeu d'ambiance en famille à jouer sur un seul téléphone qu'on se passe. Chaque joueur désigne en secret quelqu'un pour 5 questions du type « Qui est le plus susceptible de… » ou « Qui choisirais-tu pour… », puis le verdict de chaque question est révélé, avec la possibilité de voir qui a voté quoi. Points pour ceux qui votent comme la majorité et récapitulatif final. Esprit de jeu télévisé, jaune vif, pions-visages colorés et marteau de juge.">
+<meta name="claude:search" content="Jeu d'ambiance en famille : chacun désigne en secret un joueur pour 5 questions du type « Qui est le plus susceptible de… », en ligne sur son propre téléphone grâce à un code de partie, ou sur un seul téléphone qu'on se passe. Les verdicts communs s'affichent quand tout le monde a répondu, avec qui a voté quoi et un récapitulatif. Esprit jeu télévisé, jaune vif et pions-visages.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
@@ -106,9 +106,26 @@ textarea{width:100%;min-height:110px;font:16px Nunito,sans-serif;border:3px soli
 .hl li span{font-size:15px;flex:1 1 220px}
 </style>
 
+<style>
+.join{display:flex;gap:8px;margin-top:6px}
+#jcode{flex:1;font:24px "Lilita One",Impact,sans-serif;letter-spacing:4px;text-transform:uppercase;min-height:52px;border:3px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);color:var(--ink);width:100%}
+#jbtn{min-height:52px;border:3px solid var(--line);border-radius:12px;background:var(--acc);color:#fff;font-weight:800;padding:0 16px}
+.code{font:clamp(64px,18vw,110px)/1 "Lilita One",Impact,sans-serif;letter-spacing:8px;margin:6px 0 4px}
+.link{display:block;background:var(--card);border:3px solid var(--line);border-radius:12px;padding:10px 12px;font-weight:700;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all;margin-top:10px}
+.status{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
+.status li{display:flex;align-items:center;gap:10px;padding:8px 12px;border:3px solid var(--line);border-radius:14px;background:var(--card);font-weight:800}
+.status li span{margin-left:auto;font-size:14px;color:var(--mute)}
+.status li.ok span{color:#12a150}
+.pbtn.done{opacity:.4}
+.banner{background:var(--acc);color:#fff;border:3px solid var(--line);border-radius:14px;padding:12px 14px;font-weight:800;margin-bottom:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.banner button{min-height:44px;border:2px solid #fff;border-radius:10px;background:transparent;color:#fff;font-weight:800;padding:0 12px}
+.err{color:#c0271b;font-weight:800;margin:.5em 0 0}
+.or{text-align:center;font-weight:800;color:var(--mute);margin:14px 0 0}
+</style>
+<script src="db.js"></script>
 <script>
 {
-const KEY='jury-v2',NQ=5;
+const KEY='jury-v3',NQ=5;
 const COLORS=['#ff4f3a','#2541ff','#12a150','#ff9f1c','#e0368a','#00a3c4','#8a4dff','#8b5a3c','#c7b800','#ff7eb6'];
 const K='#1d1a16';
 const EYES=[
@@ -145,11 +162,15 @@ const BASE=[
 const SPICY=[
 "Qui est le plus susceptible de faire passer un plat acheté pour du fait maison ?","Qui est le plus susceptible de tricher sur son score au bowling ?","Qui est le plus susceptible de quitter une soirée sans dire au revoir ?","Qui est le plus susceptible de faire semblant de ne pas voir quelqu'un dans la rue ?","Qui est le plus susceptible de cacher un surnom gênant ?","Qui est le plus susceptible de lâcher un secret de famille au pire moment ?","Qui est le plus susceptible de jurer « plus jamais » et de recommencer le lendemain ?","Qui est le plus susceptible de prendre la plus grosse part sans demander ?","Qui est le plus susceptible de faire semblant d'être malade pour éviter une corvée ?","Qui est le plus susceptible de s'attribuer l'idée de quelqu'un d'autre ?","Qui est le plus susceptible d'offrir un cadeau qu'on lui avait offert ?","Qui est le plus susceptible de trouver une excuse pour ne jamais faire la vaisselle ?","Qui est le plus susceptible d'avoir un plaisir coupable inavouable ?","Qui est le plus susceptible de critiquer quelqu'un dès qu'il quitte la pièce ?","Qui choisirais-tu pour t'inventer un alibi ?","Qui choisirais-tu pour te dire franchement ce qu'il pense de ta coupe de cheveux ?","Qui choisirais-tu pour garder ton historique de recherche secret ?"];
 
+
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const DEF=['Dams','Ben','Domi','Béa','Clem','Math'];
 let S;
-const fresh=()=>({ph:'setup',pl:['Dams','Ben','Domi','Béa','Clem','Math'],sample:false,spicy:false,custom:'',used:[],qs:[],a:[],turn:0,qi:0});
+const fresh=()=>({ph:'setup',mode:'local',pl:[...DEF],spicy:false,custom:'',used:[],qs:[],a:[],turn:0,qi:0,code:'',me:null,jcode:''});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const P=i=>esc(S.pl[i]);
 const who=(i,s=28)=>`<span class="who">${av(i,s)}<b>${P(i)}</b></span>`;
 
@@ -162,42 +183,142 @@ function draw(){
   const out=shuffle([...a,...shuffle(fp).slice(0,NQ-a.length)]);
   S.used.push(...out);return out;
 }
-function newGame(){S.qs=draw();S.a=S.pl.map(()=>[]);S.turn=0;S.qi=0;S.showV=false;S.ph='passA'}
-const tally=q=>{const c=S.pl.map(()=>0);S.a.forEach(r=>c[r[q]]++);return c};
+const tally=q=>{const c=S.pl.map(()=>0);S.a.forEach(r=>{if(r&&r[q]!=null&&c[r[q]]!=null)c[r[q]]++});return c};
 const tops=c=>{const m=Math.max(...c);return m?c.map((v,i)=>v===m?i:-1).filter(i=>i>=0):[]};
+const answered=()=>S.a.filter(Boolean).length;
 const quitBtn=()=>`<button class="ghostbtn" data-act="quit">${S.qc?'Vraiment quitter ?':'Quitter'}</button>`;
 const top=lbl=>`<header class="bar"><span>${lbl}</span>${quitBtn()}</header>`;
 
+/* ---------- en ligne ---------- */
+// jury/games/<CODE> = {players:[...], qs:[...], at, ans:{p0:[...], ...}, next:"CODE"}
+const CODECH='ABCDEFGHJKLMNPQRSTUVWXYZ';
+const newCode=()=>Array.from({length:4},()=>CODECH[Math.floor(Math.random()*CODECH.length)]).join('');
+const link=c=>location.href.split('#')[0]+'#'+c;
+let G=null,poll=null,busy=false;
+function applyGame(g){
+  G=g;S.pl=g.players.slice();S.qs=g.qs.slice();
+  const ans=g.ans||{};S.a=S.pl.map((_,i)=>Array.isArray(ans['p'+i])?ans['p'+i]:null);
+}
+async function createGame(prev){
+  let code,tries=0;
+  do{code=newCode();tries++}while(tries<6&&await DB.get('jury/games/'+code));
+  const g={players:S.pl.slice(),qs:draw(),at:Date.now()};
+  await DB.put('jury/games/'+code,g);
+  if(prev)await DB.patch('jury/games/'+prev,{next:code});
+  return code;
+}
+async function joinGame(code,auto){
+  code=(code||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);
+  if(code.length!==4){S.err='Le code fait 4 lettres.';render();return}
+  S.err='';busy=true;render();
+  try{
+    const g=await DB.get('jury/games/'+code);
+    busy=false;
+    if(!g||!Array.isArray(g.players)){S.err='Aucune partie avec ce code.';render();return}
+    const same=S.code===code,keep=same&&S.ph==='ans'&&Array.isArray(S.mine)?S.mine:null;
+    S.mode='online';S.code=code;applyGame(g);S.showV=false;S.qi=0;
+    const mine=lsGet('jury-me-'+code,null);
+    S.me=mine;
+    if(mine!=null&&S.a[mine])S.ph=answered()===S.pl.length?'rev':'wait';
+    else if(mine!=null&&S.pl[mine]!=null){S.ph='ans';S.mine=keep||[];S.qi=Math.min(S.mine.length,NQ-1)}
+    else if(auto!=null&&S.pl[auto]!=null&&!S.a[auto]){S.me=auto;lsSet('jury-me-'+code,auto);S.ph='ans';S.mine=[]}
+    else S.ph='who';
+    try{history.replaceState(null,'','#'+code)}catch(e){}
+  }catch(e){busy=false;S.err='Impossible de joindre la base de données.';}
+  render();
+}
+async function refresh(){
+  if(S.mode!=='online'||!S.code||busy)return;
+  try{
+    const g=await DB.get('jury/games/'+S.code);if(!g)return;
+    const before=answered(),nextBefore=G&&G.next;
+    const keepMine=S.ph==='ans'?S.mine:null;
+    applyGame(g);
+    if(S.ph==='wait'&&answered()===S.pl.length){S.ph='rev';S.qi=0;S.showV=false;render();return}
+    if(S.ph==='ans'){S.mine=keepMine;return}
+    if(answered()!==before||g.next!==nextBefore)render();
+  }catch(e){}
+}
+function setPoll(){
+  const on=S.mode==='online'&&['who','wait','rev','end'].includes(S.ph);
+  if(on&&!poll)poll=setInterval(refresh,3000);
+  if(!on&&poll){clearInterval(poll);poll=null}
+}
+async function submitMine(){
+  busy=true;S.ph='sending';render();
+  try{await DB.put(`jury/games/${S.code}/ans/p${S.me}`,S.mine);busy=false;S.a[S.me]=S.mine.slice();S.ph=answered()===S.pl.length?'rev':'wait';S.qi=0;S.showV=false}
+  catch(e){busy=false;S.ph='ans';S.qi=NQ-1;S.err='Envoi impossible : vérifie ta connexion et réessaie.'}
+  render();refresh();
+}
+
+/* ---------- écrans ---------- */
 function vSetup(){
-  const n=S.pl.length;
+  const n=S.pl.length,on=DB.ok();
   return `<div class="screen">
-<section class="hero band"><div class="wrap"><div><h1>Le jury a parlé</h1><p>5 questions, chacun désigne en secret un joueur, puis on découvre les verdicts. Une partie dure environ 5 minutes.</p></div><div class="art">${ART}</div></div></section>
+<section class="hero band"><div class="wrap"><div><h1>Le jury a parlé</h1><p>5 questions, chacun désigne en secret un joueur, puis on découvre les verdicts. En ligne, chacun répond sur son téléphone, où qu'il soit.</p></div><div class="art">${ART}</div></div></section>
 <section class="band setup"><div class="wrap">
 <div class="grid2">
+ <div class="card"><h2>Rejoindre une partie</h2>
+  <form id="joinf" class="join"><input id="jcode" maxlength="4" placeholder="CODE" autocomplete="off" aria-label="Code de la partie" value="${esc(S.jcode||'')}"><button id="jbtn" ${on?'':'disabled'}>Rejoindre</button></form>
+  ${S.err?`<p class="err">${esc(S.err)}</p>`:''}
+  <p class="hint">${on?'Entre le code reçu, ou ouvre directement le lien qu\'on t\'a envoyé.':'La base de données n\'est pas encore configurée : seul le mode « un seul téléphone » fonctionne.'}</p>
+ </div>
  <div class="card"><h2>Les joueurs</h2>
   <form id="addf"><input id="pname" maxlength="16" placeholder="Prénom" autocomplete="off" aria-label="Prénom du joueur"><button>Ajouter</button></form>
   <ul class="plist">${S.pl.map((p,i)=>`<li>${av(i,34)}${esc(p)}<button data-act="rm" data-i="${i}" aria-label="Retirer ${esc(p)}">×</button></li>`).join('')}</ul>
-  <p class="hint">${S.sample?'Prénoms d\'exemple : retire-les et ajoute les vôtres. ':''}3 à 10 joueurs, un seul téléphone qui circule.</p>
+  <p class="hint">3 à 10 joueurs.</p>
  </div>
  <div class="card"><h2>Les questions</h2>
   <label class="opt" for="opt-spicy"><div><b>Questions piquantes</b><small>Plus taquines, toujours en famille</small></div><input type="checkbox" class="sw" id="opt-spicy" ${S.spicy?'checked':''}></label>
   <details ${S.custom?'open':''}><summary>Vos propres questions</summary><textarea id="custom" placeholder="Une question par ligne. Jusqu'à 3 par partie, en priorité.">${esc(S.custom)}</textarea></details>
-  <p class="hint">${BASE.length+SPICY.length} questions au total, sans répétition d'une partie à l'autre.</p>
  </div>
 </div>
-<button class="big" data-act="start" ${n<3?'disabled':''}>${n<3?'Encore '+(3-n)+' joueur'+(3-n>1?'s':'')+' minimum':'Lancer la partie'}</button>
-<h2 style="margin-top:36px">Comment on joue</h2>
+<button class="big" data-act="create" ${n<3||!on?'disabled':''}>${n<3?'Encore '+(3-n)+' joueur'+(3-n>1?'s':'')+' minimum':busy?'Création…':'Créer une partie en ligne'}</button>
+<button class="ghostbtn" style="width:100%;margin-top:14px" data-act="start" ${n<3?'disabled':''}>Jouer sur un seul téléphone</button>
+<h2 style="margin-top:36px">Comment on joue en ligne</h2>
 <div class="how">
- <div><h3>1. En secret</h3><p>Le téléphone circule. Pour chacune des 5 questions, tu désignes un joueur, toi compris si tu veux.</p></div>
- <div><h3>2. Le verdict</h3><p>Pour chaque question, on découvre qui le jury a désigné. Un bouton montre qui a voté quoi.</p></div>
- <div><h3>3. Dans le mille</h3><p>+1 point chaque fois que tu votes comme la majorité. Le meilleur juge gagne.</p></div>
+ <div><h3>1. Créer</h3><p>Une personne crée la partie et envoie le lien (ou le code à 4 lettres) aux autres.</p></div>
+ <div><h3>2. Répondre</h3><p>Chacun indique qui il est, puis désigne un joueur pour chacune des 5 questions, à son rythme.</p></div>
+ <div><h3>3. Verdict</h3><p>Dès que tout le monde a répondu, les résultats communs s'affichent sur tous les téléphones.</p></div>
 </div>
 </div></section></div>`;
 }
-
+function vCreated(){
+  return `${top('Partie '+S.code)}<section class="band pass screen"><div class="wrap">
+<p>Code de la partie</p><div class="code">${esc(S.code)}</div>
+<p class="hint">Envoie ce lien aux autres joueurs :</p><span class="link" id="lnk">${esc(link(S.code))}</span>
+<button class="ghostbtn" style="width:100%;margin-top:10px" data-act="copy">${S.copied?'Lien copié !':'Copier le lien'}</button>
+<button class="big" data-act="toWho">Je réponds</button></div></section>`;
+}
+function vWho(){
+  return `${top('Partie '+S.code)}<section class="band play screen"><div class="wrap">
+<h2 class="q">Qui es-tu ?</h2>
+<div class="pgrid">${S.pl.map((_,i)=>`<button class="pbtn${S.a[i]?' done':''}" data-act="iam" data-p="${i}" ${S.a[i]?'disabled':''}>${av(i,56)}<span>${P(i)}${S.a[i]?'<br><small>a répondu</small>':''}</span></button>`).join('')}</div>
+<p class="hint" style="margin-top:14px">Code : ${esc(S.code)} · ${answered()} sur ${S.pl.length} ont répondu.</p>
+</div></section>`;
+}
+function vAnsOnline(){
+  const cur=S.mine[S.qi];
+  return `${top('Partie '+S.code)}<section class="band play screen"><div class="wrap">
+<p class="kick">${P(S.me)} · question ${S.qi+1} sur ${NQ}</p>
+<h2 class="q">${esc(S.qs[S.qi])}</h2>
+<div class="pgrid">${S.pl.map((_,i)=>`<button class="pbtn${cur===i?' on':''}" data-act="pick" data-p="${i}">${av(i,56)}<span>${P(i)}</span></button>`).join('')}</div>
+${S.err?`<p class="err">${esc(S.err)}</p>`:''}
+<div class="row"><button class="ghostbtn" data-act="back" ${S.qi?'':'disabled'}>← Précédente</button><span class="dots">${S.qs.map((_,q)=>`<i class="${q<S.qi?'f':''}"></i>`).join('')}</span></div>
+</div></section>`;
+}
+function vWait(){
+  const n=answered();
+  return `${top('Partie '+S.code)}<section class="band play screen"><div class="wrap">
+<h2 class="q">Réponses envoyées !</h2><p>Les verdicts s'afficheront ici dès que tout le monde aura répondu : ${n} sur ${S.pl.length} pour l'instant.</p>
+<ul class="status">${S.pl.map((_,i)=>`<li class="${S.a[i]?'ok':''}">${av(i,32)}${P(i)}<span>${S.a[i]?'a répondu':'en attente'}</span></li>`).join('')}</ul>
+<p class="hint">Lien à envoyer aux retardataires :</p><span class="link">${esc(link(S.code))}</span>
+<button class="ghostbtn" style="width:100%;margin-top:14px" data-act="force">${S.fc?'Sûr ? Les absents ne compteront pas':'Voir les résultats sans attendre'}</button>
+</div></section>`;
+}
 const vPass=()=>`${top('Tour '+(S.turn+1)+' sur '+S.pl.length)}<section class="band pass screen"><div class="wrap"><p>Passe le téléphone à</p><div class="bav">${av(S.turn,132)}</div><h2>${P(S.turn)}</h2><p class="hint">Les autres, on détourne les yeux.</p><button class="big" data-act="goA">C'est moi, ${P(S.turn)}</button></div></section>`;
-
 function vAns(){
+  if(S.mode==='online')return vAnsOnline();
   const cur=S.a[S.turn][S.qi];
   return `${top('Tour '+(S.turn+1)+' sur '+S.pl.length)}<section class="band play screen"><div class="wrap">
 <p class="kick">${P(S.turn)} · question ${S.qi+1} sur ${NQ}</p>
@@ -206,28 +327,29 @@ function vAns(){
 <div class="row"><button class="ghostbtn" data-act="back" ${S.qi?'':'disabled'}>← Précédente</button><span class="dots">${S.qs.map((_,q)=>`<i class="${q<S.qi?'f':''}"></i>`).join('')}</span></div>
 </div></section>`;
 }
-
+const nextBanner=()=>S.mode==='online'&&G&&G.next?`<div class="banner"><span>Une nouvelle partie a été lancée.</span><button data-act="goNext">La rejoindre</button></div>`:'';
 function vRev(){
   const q=S.qi,c=tally(q),tp=tops(c),mx=Math.max(1,...c);
   const order=S.pl.map((_,i)=>i).sort((a,b)=>c[b]-c[a]).filter(i=>c[i]>0);
-  const voters=i=>S.showV?S.a.map((r,v)=>r[q]===i?v:-1).filter(v=>v>=0).map(v=>`<span>${P(v)}</span>`).join(''):'';
-  return `${top('Verdict '+(q+1)+' sur '+NQ)}<section class="band play screen"><div class="wrap">
+  const voters=i=>S.a.map((r,v)=>r&&r[q]===i?v:-1).filter(v=>v>=0).map(v=>`<span>${P(v)}</span>`).join('');
+  const miss=S.pl.length-answered();
+  return `${top('Verdict '+(q+1)+' sur '+NQ)}<section class="band play screen"><div class="wrap">${nextBanner()}
 <h2 class="q">${esc(S.qs[q])}</h2>
 <div class="verdict">${tp.length>1?'Égalité :':'Le jury a parlé :'} ${tp.map(i=>who(i,44)).join(' ')}</div>
-<div class="bars">${order.map(i=>`<div class="br${tp.includes(i)?' top':''}">${who(i,26)}<div class="t"><i style="width:${c[i]/mx*100}%"></i></div><span>${c[i]}</span>${S.showV?`<div class="voters">${voters(i)||'<span>Personne</span>'}</div>`:''}</div>`).join('')}</div>
+<div class="bars">${order.map(i=>`<div class="br${tp.includes(i)?' top':''}">${who(i,26)}<div class="t"><i style="width:${c[i]/mx*100}%"></i></div><span>${c[i]}</span>${S.showV?`<div class="voters">${voters(i)}</div>`:''}</div>`).join('')}</div>
+${miss?`<p class="hint">${miss} joueur${miss>1?'s n\'ont':' n\'a'} pas répondu ; les résultats se mettent à jour s'il${miss>1?'s répondent':' répond'}.</p>`:''}
 <button class="ghostbtn toggle" data-act="tv">${S.showV?'Cacher les votes':'Qui a voté quoi ?'}</button>
 <button class="big" data-act="nextQ">${q+1<NQ?'Verdict suivant':'Résultats'}</button></div></section>`;
 }
-
 function vEnd(){
   const n=S.pl.length,votes=Array(n).fill(0),pts=Array(n).fill(0);
-  S.qs.forEach((_,q)=>{const c=tally(q),tp=tops(c);c.forEach((v,i)=>votes[i]+=v);S.a.forEach((r,v)=>{if(tp.includes(r[q]))pts[v]++})});
-  const self=S.a.map((r,i)=>r.filter(x=>x===i).length);
-  const order=S.pl.map((_,i)=>i).sort((a,b)=>pts[b]-pts[a]);
+  S.qs.forEach((_,q)=>{const c=tally(q),tp=tops(c);c.forEach((v,i)=>votes[i]+=v);S.a.forEach((r,v)=>{if(r&&tp.includes(r[q]))pts[v]++})});
+  const self=S.a.map((r,i)=>r?r.filter(x=>x===i).length:0);
+  const order=S.pl.map((_,i)=>i).filter(i=>S.a[i]).sort((a,b)=>pts[b]-pts[a]);
   const pod=[order[1],order[0],order[2]].filter(i=>i!==undefined);
   const H={[order[0]]:150,[order[1]]:105,[order[2]]:75};
   const aw=(t,ids,sub)=>`<div class="card"><h3>${t}</h3><p>${ids.length?ids.map(i=>who(i,36)).join(' '):'Personne'}</p><p class="hint">${sub}</p></div>`;
-  return `<section class="band play screen"><div class="wrap" style="max-width:900px"><h2 class="q" style="text-align:center">Résultats</h2>
+  return `<section class="band play screen"><div class="wrap" style="max-width:900px">${nextBanner()}<h2 class="q" style="text-align:center">Résultats</h2>
 <div class="podium">${pod.map(i=>`<div class="pod">${av(i,i===order[0]?72:56)}<span>${P(i)}</span><div style="height:${H[i]}px;background:${COLORS[i%10]}">${pts[i]}</div></div>`).join('')}</div>
 <p class="hint" style="text-align:center;margin-top:-12px">Points « dans le mille » : un par vote avec la majorité.</p>
 <div class="awards" style="margin-top:20px">
@@ -236,51 +358,85 @@ ${aw('Le plus lucide sur soi',tops(self),Math.max(...self)?`S'est désigné·e $
 </div>
 <h2 style="margin-top:30px">Les verdicts</h2>
 <ul class="hl">${S.qs.map((q,i)=>`<li><span>${esc(q)}</span>${tops(tally(i)).map(p=>who(p,26)).join(' ')}</li>`).join('')}</ul>
-<button class="big" data-act="again">Rejouer avec 5 nouvelles questions</button>
-<button class="ghostbtn" style="width:100%;margin-top:14px" data-act="setup">Changer les joueurs</button>
+${S.mode==='online'
+ ?(G&&G.next?'':`<button class="big" data-act="again">Nouvelle partie avec les mêmes joueurs</button>`)
+ :`<button class="big" data-act="again">Rejouer avec 5 nouvelles questions</button>`}
+<button class="ghostbtn" style="width:100%;margin-top:14px" data-act="setup">Retour à l'accueil</button>
 </div></section>`;
 }
+const vSending=()=>`${top('Partie '+S.code)}<section class="band pass screen"><div class="wrap"><h2>Envoi…</h2></div></section>`;
 
 let last='';
 function render(){
-  const V={setup:vSetup,passA:vPass,ans:vAns,rev:vRev,end:vEnd}[S.ph]||vSetup;
+  const V={setup:vSetup,created:vCreated,who:vWho,wait:vWait,sending:vSending,passA:vPass,ans:vAns,rev:vRev,end:vEnd}[S.ph]||vSetup;
+  const y=window.scrollY,k=S.ph+S.turn+S.qi+S.me;
   document.getElementById('app').innerHTML=V();
-  const k=S.ph+S.turn+S.qi;if(k!==last){window.scrollTo(0,0);last=k}
-  save();
+  if(k!==last){window.scrollTo(0,0);last=k}else window.scrollTo(0,y);
+  setPoll();save();
 }
-function act(a,d){
+async function act(a,d){
   if(a!=='quit')S.qc=false;
+  if(a!=='force')S.fc=false;
   switch(a){
-  case 'rm':S.pl.splice(+d.i,1);S.sample=false;break;
-  case 'start':if(S.pl.length<3)return;newGame();break;
+  case 'rm':S.pl.splice(+d.i,1);break;
+  case 'start':if(S.pl.length<3)return;S.mode='local';S.err='';S.qs=draw();S.a=S.pl.map(()=>[]);S.turn=0;S.qi=0;S.showV=false;S.ph='passA';break;
+  case 'create':
+    if(busy||S.pl.length<3)return;busy=true;S.err='';render();
+    try{const c=await createGame();busy=false;S.copied=false;await joinGame(c);S.ph='created';lsSet('jury-me-'+c,null)}
+    catch(e){busy=false;S.err='Impossible de créer la partie : la base de données ne répond pas.';S.ph='setup'}
+    break;
+  case 'copy':{const t=link(S.code);try{await navigator.clipboard.writeText(t);S.copied=true}catch(e){const r=document.createRange();r.selectNodeContents(document.getElementById('lnk'));const s=getSelection();s.removeAllRanges();s.addRange(r)}break}
+  case 'toWho':S.ph='who';break;
+  case 'iam':{const i=+d.p;if(S.a[i])return;S.me=i;lsSet('jury-me-'+S.code,i);S.mine=[];S.qi=0;S.err='';S.ph='ans';break}
   case 'goA':S.ph='ans';S.qi=0;break;
-  case 'pick':S.a[S.turn][S.qi]=+d.p;
+  case 'pick':
+    if(S.mode==='online'){S.mine[S.qi]=+d.p;S.err='';if(S.qi+1<NQ)S.qi++;else{submitMine();return}break}
+    S.a[S.turn][S.qi]=+d.p;
     if(S.qi+1<NQ)S.qi++;else{S.turn++;S.qi=0;if(S.turn<S.pl.length)S.ph='passA';else{S.ph='rev';S.showV=false}}break;
   case 'back':if(S.qi>0)S.qi--;break;
+  case 'force':if(S.fc){S.fc=false;S.ph='rev';S.qi=0;S.showV=false}else S.fc=true;break;
   case 'tv':S.showV=!S.showV;break;
   case 'nextQ':if(S.qi+1<NQ){S.qi++;S.showV=false}else S.ph='end';break;
-  case 'again':newGame();break;
-  case 'setup':S.ph='setup';break;
-  case 'quit':if(S.qc){S.qc=false;S.ph='setup'}else S.qc=true;break;
+  case 'again':
+    if(S.mode==='online'){
+      if(busy)return;busy=true;
+      try{const prev=S.code;const c=await createGame(prev);busy=false;const mine=S.me;await joinGame(c,mine);return}
+      catch(e){busy=false;alertMsg('Impossible de créer la nouvelle partie.')}
+      break;
+    }
+    S.qs=draw();S.a=S.pl.map(()=>[]);S.turn=0;S.qi=0;S.showV=false;S.ph='passA';break;
+  case 'goNext':{const c=G.next,mine=S.me;await joinGame(c,mine);return}
+  case 'setup':S.ph='setup';S.mode='local';S.code='';G=null;S.err='';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}break;
+  case 'quit':if(S.qc){S.qc=false;act('setup');return}else S.qc=true;break;
   }
   render();
 }
+function alertMsg(m){S.err=m}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;act(b.dataset.act,b.dataset)});
 document.addEventListener('submit',e=>{
-  if(e.target.id!=='addf')return;e.preventDefault();
-  const v=document.getElementById('pname').value.trim();
-  if(!v||S.pl.length>=10)return;
-  if(S.sample){S.pl=[];S.sample=false}
-  S.pl.push(v);render();document.getElementById('pname')?.focus();
+  e.preventDefault();
+  if(e.target.id==='addf'){
+    const v=document.getElementById('pname').value.trim();
+    if(!v||S.pl.length>=10||S.pl.includes(v))return;
+    S.pl.push(v);render();document.getElementById('pname')?.focus();
+  }else if(e.target.id==='joinf'){
+    joinGame(document.getElementById('jcode').value);
+  }
 });
 document.addEventListener('change',e=>{if(e.target.id==='opt-spicy'){S.spicy=e.target.checked;save()}});
-document.addEventListener('input',e=>{if(e.target.id==='custom'){S.custom=e.target.value;save()}});
+document.addEventListener('input',e=>{if(e.target.id==='custom'){S.custom=e.target.value;save()}if(e.target.id==='jcode'){S.jcode=e.target.value.toUpperCase()}});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1).toUpperCase();if(/^[A-Z]{4}$/.test(h)&&h!==S.code&&DB.ok())joinGame(h)});
 
 function start(data){
-  if(data&&data.ph&&Array.isArray(data.a))S=data;
+  if(data&&data.ph&&Array.isArray(data.pl))S=data;
   else{try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.ph&&Array.isArray(x.pl))S=x}catch(e){}}
   if(!S)S=fresh();
-  if(S.sample){S.pl=['Dams','Ben','Domi','Béa','Clem','Math'];S.sample=false;S.ph='setup'}
+  S.err='';S.qc=false;
+  if(S.ph==='sending')S.ph='ans';
+  const h=location.hash.slice(1).toUpperCase();
+  if(/^[A-Z]{4}$/.test(h)&&DB.ok()&&h!==S.code){render();joinGame(h);return}
+  if(S.mode==='online'&&S.code&&DB.ok()){render();joinGame(S.code).then(()=>{});return}
+  if(S.mode==='online'&&!DB.ok()){S.mode='local';S.ph='setup'}
   render();
 }
 window.claude?.hot?.snapshot?.(()=>S);
