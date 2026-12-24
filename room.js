@@ -12,7 +12,20 @@ const J = (() => {
   const rng = seed => { let a = typeof seed === 'number' ? seed : hash(String(seed)); return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 } };
   const shuffle = (a, r = Math.random) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1));[a[i], a[j]] = [a[j], a[i]] } return a };
   const sshuffle = (a, seed) => shuffle(a, rng(seed));
-  const pick = (pool, n, used) => { const fresh = pool.map((_, i) => i).filter(i => !used.includes(i)); const src = fresh.length >= n ? fresh : pool.map((_, i) => i); return shuffle(src).slice(0, n) };
+  // Tire n éléments. "used" va de la plus ancienne à la plus récente : d'abord les jamais jouées, puis les plus anciennes.
+  // Avec "cat" (élément -> thème), une même partie mélange le plus de thèmes possible.
+  const pick = (pool, n, used, cat) => {
+    n = Math.min(n, pool.length);
+    const seen = new Set(used); let fresh = shuffle(pool.map((_, i) => i).filter(i => !seen.has(i)));
+    const out = [], cnt = {};
+    while (out.length < n && fresh.length) {
+      let k = 0;
+      if (cat) { const c = i => cnt[cat(pool[i])] || 0, m = Math.min(...fresh.map(c)); k = fresh.findIndex(i => c(i) === m) }
+      const i = fresh.splice(k, 1)[0]; if (cat) { const c = cat(pool[i]); cnt[c] = (cnt[c] || 0) + 1 } out.push(i);
+    }
+    for (const i of used) { if (out.length >= n) break; if (i < pool.length && !out.includes(i)) out.push(i) }
+    return shuffle(out);
+  };
   const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v) } catch (e) { return d } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) { } } };
   // pions-visages, les mêmes que dans « Le jury a parlé »
   const COLORS = ['#ff4f3a', '#2541ff', '#12a150', '#ff9f1c', '#e0368a', '#00a3c4', '#8a4dff', '#8b5a3c', '#c7b800', '#ff7eb6', '#5b3df5', '#1d8f6a'];
@@ -192,12 +205,12 @@ const Shell = {
   // questions déjà jouées : gardées sur le téléphone ET dans la base, pour toute la famille
   async usedGet() {
     let u = J.ls.get('used-' + this.G.id, []);
-    try { const r = await DB.get('rooms/_used/' + this.G.id); if (Array.isArray(r)) u = [...new Set([...u, ...r])] } catch (e) { }
+    try { const r = await DB.get('rooms/_used/' + this.G.id); if (Array.isArray(r)) u = [...u.filter(x => !r.includes(x)), ...r] } catch (e) { }
     return u.filter(x => Number.isInteger(x) && x >= 0 && x < this.G.size);
   },
   async usedSave(used, add) {
-    let u = [...new Set([...used, ...(add || [])])];
-    if (u.length >= this.G.size) u = [...(add || [])]; // tout a été joué : on repart de zéro
+    add = add || [];
+    const u = [...used.filter(x => !add.includes(x)), ...add]; // les plus récentes à la fin
     J.ls.set('used-' + this.G.id, u);
     try { await DB.put('rooms/_used/' + this.G.id, u) } catch (e) { }
   },

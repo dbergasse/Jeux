@@ -33,10 +33,10 @@
 <body>
 <main id="app"></main>
 <script src="db.js"></script>
-<script src="room.js"></script>
+<script src="room.js?v=4"></script>
 <script>
 {
-// [thème, ce que vaut 1, ce que vaut 10]
+// [thème, ce que vaut 1, ce que vaut 10] — toujours ajouter à la fin, sans rien déplacer
 const BANK=[
 ["Le pire cadeau de Noël","un peu décevant","catastrophe absolue"],
 ["Le meilleur dessert","correct","le paradis"],
@@ -82,7 +82,32 @@ const BANK=[
 ["La pire chose à dire à un arbitre","agaçant","carton rouge direct"],
 ["Le meilleur cadeau pour mamie","attention gentille","elle en pleure de joie"],
 ["L'aliment le plus bizarre qu'on ose manger","original","il faut du courage"],
-["Le pire moment pour avoir le hoquet","pas grave","désastre"]
+["Le pire moment pour avoir le hoquet","pas grave","désastre"],
+["Le pire cadeau à recevoir de sa belle-famille","maladroit","déclaration de guerre"],
+["Le pire endroit pour croiser son ex","un peu gênant","on veut disparaître"],
+["La pire idée de tatouage","discutable","à cacher toute sa vie"],
+["Le pire nom pour un restaurant","banal","fermé en une semaine"],
+["La pire façon de se faire réveiller","désagréable","traumatisante"],
+["Le pire colocataire possible","un peu agaçant","on change les serrures"],
+["La pire chose à entendre chez le coiffeur","inquiétante","on part en courant"],
+["Le meilleur moyen d'impressionner quelqu'un","à peine remarqué","mâchoire décrochée"],
+["La meilleure odeur du monde","agréable","on ferme les yeux de bonheur"],
+["Le meilleur sandwich","il dépanne","on en rêve la nuit"],
+["La meilleure façon de fêter son anniversaire","tranquille","fête du siècle"],
+["Le meilleur métier du monde","ça paie les factures","on le ferait gratuitement"],
+["La meilleure surprise à trouver en rentrant chez soi","sympa","on saute de joie"],
+["Le meilleur animal de compagnie","peu câlin","compagnon idéal"],
+["Le meilleur héros de fiction","oubliable","légende absolue"],
+["La meilleure cachette pour une partie de cache-cache","trouvée en 5 secondes","jamais retrouvé"],
+["Le meilleur film à regarder en famille","on s'endort","on le connaît par cœur"],
+["La meilleure époque de l'histoire à visiter","peu tentante","départ immédiat"],
+["La meilleure excuse pour quitter une soirée","suspecte","personne n'ose insister"],
+["L'activité la plus relaxante","à peine reposante","on flotte"],
+["La chose la plus énervante dans les transports","petit soupir","crise de nerfs"],
+["Le bruit de bouche ou de corps le plus gênant en réunion","discret","on démissionne"],
+["L'exploit sportif le plus impressionnant","tout le monde peut le faire","surhumain"],
+["La chose la plus difficile à expliquer à un extraterrestre","facile","mission impossible"],
+["La bêtise d'enfant la plus grave","mignonne","les pompiers arrivent"]
 ];
 const LAPS=[1,2];
 const G={

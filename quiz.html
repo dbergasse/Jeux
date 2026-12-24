@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Tour de table</title>
-<meta name="claude:search" content="Tour de table est un quiz de culture générale difficile en 50 niveaux de 10 questions à choix multiples, sur dix thèmes : histoire, géographie, sciences, nature, arts, musique, cinéma, sport, cuisine et langue française. Chacun joue le même niveau sur son téléphone ; les résultats sont enregistrés pour un classement par niveau et un classement général. Joker 50/50 et anecdotes.">
+<meta name="claude:search" content="Tour de table est un quiz de culture générale difficile en 60 niveaux de 10 questions à choix multiples, rangés en deux catégories (Culture générale 1 et 2), sur dix thèmes : histoire, géographie, sciences, nature, arts, musique, cinéma, sport, cuisine et langue française. Chacun joue le même niveau sur son téléphone ; les résultats sont enregistrés pour un classement par niveau, par catégorie et général. Joker 50/50 et anecdotes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -86,6 +86,14 @@ h2.sec{font-size:28px;margin:34px 0 14px}
 .tabs button{border:3px solid var(--line);border-radius:12px;background:var(--card);min-height:44px;padding:0 14px;font-weight:800}
 .tabs button.on{background:var(--acc);color:#fff}
 .tabs select{border:3px solid var(--line);border-radius:12px;background:var(--card);min-height:44px;padding:0 10px;font-weight:800;font-size:16px}
+.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 16px}
+.cats button{border:3px solid var(--line);border-radius:18px;background:var(--card);box-shadow:0 4px 0 var(--line);padding:12px 14px;text-align:left;display:flex;flex-direction:column;gap:2px;min-height:76px}
+.cats button strong{font-family:Fredoka;font-size:20px;line-height:1.1}
+.cats button small{font-weight:700;font-size:14px;color:var(--muted)}
+.cats button.on{background:var(--acc);color:#fff}
+.cats button.on small{color:#e8e2ff}
+.dock{position:sticky;bottom:0;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding:12px 0 6px;margin-top:14px;background:linear-gradient(transparent,var(--card) 22%);z-index:2}
+.dock .btn{flex:1 1 150px}
 .hide{display:none!important}
 @media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}#table{max-width:300px}}
 @media(max-width:560px){.ans{grid-template-columns:minmax(0,1fr)}.qcard{padding:20px 16px 18px}.levels{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -103,7 +111,7 @@ h2.sec{font-size:28px;margin:34px 0 14px}
   <section id="home">
     <div class="hero">
       <div>
-        <h1>50 niveaux de culture générale, et toute la famille au classement</h1>
+        <h1><span id="nlv">60</span> niveaux de culture générale, et toute la famille au classement</h1>
         <p>Chaque niveau, ce sont 10 questions difficiles sur 10 thèmes, les mêmes pour tout le monde. Chacun joue sur son téléphone ; les scores sont enregistrés et comparés automatiquement.</p>
         <div class="name"><label for="pname">Ton prénom</label><input id="pname" maxlength="16" placeholder="Ex. Dams" autocomplete="off"></div>
         <p class="hint">Garde toujours le même prénom : c'est lui qui t'identifie dans les classements.</p>
@@ -111,9 +119,10 @@ h2.sec{font-size:28px;margin:34px 0 14px}
       <svg id="table" viewBox="0 0 400 400" role="img" aria-label="Les dix thèmes du jeu"></svg>
     </div>
     <h2 class="sec">Choisis un niveau</h2>
+    <div class="cats" id="cats"></div>
     <p class="hint hide" id="nodb"></p>
     <div class="levels" id="levels"></div>
-    <div class="cmp"><button class="btn main" id="go-cmp">Voir les classements</button><span class="hint">Un classement par niveau, et un classement général.</span></div>
+    <div class="cmp"><button class="btn main" id="go-cmp">Voir les classements</button><span class="hint">Par niveau, par catégorie, et général.</span></div>
   </section>
 
   <section id="play" class="hide"></section>
@@ -123,10 +132,17 @@ h2.sec{font-size:28px;margin:34px 0 14px}
 </div>
 
 <script src="db.js"></script>
-<script src="questions.js"></script>
+<script src="questions.js?v=4"></script>
 <script>
 {
 const NLV=Math.min(...THEMES.map(t=>t.q.length));
+/* Catégories : un simple découpage de l'affichage. Dans la base, un niveau garde toujours son numéro interne
+   (L1 à L50 pour Culture générale 1, L51 et suivants pour Culture générale 2) : aucun score n'est déplacé. */
+const CT=CATS.map(c=>({...c,to:Math.min(c.to,NLV)})).filter(c=>c.from<=c.to);
+const catOf=L=>CT.find(c=>L>=c.from&&L<=c.to)||CT[0];
+const num=L=>L-catOf(L).from+1;
+const lvls=c=>Array.from({length:c.to-c.from+1},(_,i)=>c.from+i);
+const ALLV=CT.flatMap(lvls);
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -188,22 +204,33 @@ function drawTable(){
     s+=`<text x="${x.toFixed(1)}" y="${(y+7).toFixed(1)}" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="20" fill="#fff">${esc(t.name[0])}</text>`;
   });
   $("table").innerHTML=`<circle cx="200" cy="200" r="186" fill="var(--card)" stroke="var(--line)" stroke-width="4"/>`+s+
-    `<circle cx="200" cy="200" r="${r}" fill="var(--soft)" stroke="var(--line)" stroke-width="3"/><text x="200" y="200" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="54" fill="var(--ink)">${NLV}</text><text x="200" y="228" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="16" fill="var(--muted)">niveaux</text>`;
+    `<circle cx="200" cy="200" r="${r}" fill="var(--soft)" stroke="var(--line)" stroke-width="3"/><text x="200" y="200" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="54" fill="var(--ink)">${ALLV.length}</text><text x="200" y="228" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="16" fill="var(--muted)">niveaux</text>`;
 }
+const curCat=()=>CT.find(c=>c.id===store.get("tdt-cat",CT[0].id))||CT[0];
+const setCat=id=>store.set("tdt-cat",id);
+// niveau proposé après L : le suivant, puis la catégorie d'après, puis le premier niveau pas encore joué
+const nextOf=L=>{const i=ALLV.indexOf(L);return i>=0&&i<ALLV.length-1?ALLV[i+1]:firstNew()};
+const firstNew=()=>[...lvls(curCat()),...ALLV].find(L=>!myScore(L))||null;
+const nextLabel=(N,from)=>from&&catOf(N).id===catOf(from).id?`Niveau ${num(N)}`:`${esc(catOf(N).name)}, niveau ${num(N)}`;
 function renderHome(){
-  const m=mine();
   $("nodb").classList.toggle("hide",DB.ok()&&!allErr);
   $("nodb").textContent=!DB.ok()?"La base de données n'est pas encore configurée : tes scores restent sur ce téléphone.":"Impossible de joindre la base de données pour l'instant : tes scores seront envoyés plus tard.";
-  $("levels").innerHTML=Array.from({length:NLV},(_,i)=>{const L=i+1,r=myScore(L),n=levelRows(L).length;
-    return `<button class="lvl ${r?"done":""}" data-l="${L}"><b>Niveau</b><strong>${L}</strong>${n?`<em>${n} joueur${n>1?"s":""}</em>`:""}<small>${r?`Ton score : ${r.score}/10 · ${fmt(r.time)}`:"Pas encore joué"}</small></button>`}).join("");
+  const cur=curCat();
+  $("nlv").textContent=ALLV.length;
+  $("cats").innerHTML=CT.map(c=>{const l=lvls(c),n=l.filter(L=>myScore(L)).length;
+    return `<button data-c="${c.id}" class="${c.id===cur.id?"on":""}" aria-pressed="${c.id===cur.id}"><strong>${esc(c.name)}</strong><small>${n} sur ${l.length} joué${n>1?"s":""}</small></button>`}).join("");
+  $("levels").innerHTML=lvls(cur).map(L=>{const r=myScore(L),n=levelRows(L).length;
+    return `<button class="lvl ${r?"done":""}" data-l="${L}"><b>Niveau</b><strong>${num(L)}</strong>${n?`<em>${n} joueur${n>1?"s":""}</em>`:""}<small>${r?`Ton score : ${r.score}/10 · ${fmt(r.time)}`:"Pas encore joué"}</small></button>`}).join("");
   drawTable();
 }
 $("levels").onclick=e=>{const b=e.target.closest("button");if(b)startLevel(+b.dataset.l)};
+$("cats").onclick=e=>{const b=e.target.closest("button");if(b){setCat(b.dataset.c);renderHome()}};
 $("pname").value=store.get("tdt-name","");
 $("pname").addEventListener("input",()=>{store.set("tdt-name",clean($("pname").value));if(S&&S.phase==="home")renderHome()});
 
 function startLevel(L){
-  if(!me()){$("pname").focus();$("pname").placeholder="Écris ton prénom d'abord";return}
+  if(!me()){if(S.phase!=="home"){S={phase:"home"};show()}$("pname").focus();$("pname").placeholder="Écris ton prénom d'abord";return}
+  setCat(catOf(L).id);
   S={phase:"play",L,i:0,answers:[],time:0,picked:null,half:false,joker:true,shownAt:Date.now()};
   show();window.scrollTo(0,0);
 }
@@ -212,7 +239,7 @@ function renderPlay(){
   $("play").innerHTML=`
     <div class="meta"><span class="tag" style="background:${x.t.color}">${esc(x.t.name)}</span>
       <div class="prog" aria-label="Avancement">${qs.map((_,k)=>`<i class="${k<S.answers.length?(S.answers[k]?"ok":"ko"):k===S.i?"now":""}"></i>`).join("")}</div>
-      <strong>Niveau ${S.L} · ${S.i+1}/10</strong></div>
+      <strong>${esc(catOf(S.L).name)} · niveau ${num(S.L)} · ${S.i+1}/10</strong></div>
     <div class="panel qcard pop">
       <div class="who">Question ${S.i+1}</div>
       <p class="q">${esc(x.q)}</p>
@@ -259,57 +286,61 @@ function levelBoard(L){
   return rows.length?`<ol>${rows.map((r,i)=>li(r,i)).join("")}</ol>`:`<p class="hint">Personne n'a encore joué ce niveau.</p>`;
 }
 function renderEnd(){
-  const off=mine()[S.L];
+  const off=mine()[S.L]||{score:S.score},N=nextOf(S.L);
   const msg=S.score>=9?"Impressionnant !":S.score>=7?"Très solide.":S.score>=5?"Pas mal du tout.":"Ce niveau était coriace.";
   const st={saving:"Enregistrement de ton score…",saved:"Score enregistré dans le classement.",exists:"Un score à ton prénom existait déjà pour ce niveau : c'est le premier qui compte.",pending:"Pas de connexion à la base : ton score sera envoyé à ta prochaine visite.",nodb:"La base de données n'est pas configurée : ton score reste sur ce téléphone.",old:`Tu avais déjà joué ce niveau : c'est ton premier score (${off.score}/10) qui compte.`}[S.save];
   $("end").innerHTML=`<div class="panel end pop">
-    <h1 style="font-size:clamp(30px,5vw,44px)">Niveau ${S.L} terminé. ${msg}</h1>
+    <h1 style="font-size:clamp(30px,5vw,44px)">Niveau ${num(S.L)} terminé. ${msg}</h1>
+    <p class="hint">${esc(catOf(S.L).name)}</p>
     <div class="big">${S.score}<span>/10</span></div>
     <div class="dots">${S.answers.map(a=>`<i style="background:${a?"var(--ok)":"var(--ko)"}"></i>`).join("")}</div>
     <p style="margin:0;font-weight:700">Temps de réponse : ${fmt(S.time)}</p>
     <p class="hint">${st}</p>
-    ${DB.ok()?`<div class="board"><h3>Classement du niveau ${S.L}</h3>${S.save==="saving"?`<p class="hint">Chargement…</p>`:levelBoard(S.L)}</div>`:""}
-    <div class="row" style="margin-top:18px">
-      ${S.L<NLV?`<button class="btn main" id="nextlvl">Niveau ${S.L+1}</button>`:""}
+    ${DB.ok()?`<div class="board"><h3>Classement du niveau ${num(S.L)}</h3>${S.save==="saving"?`<p class="hint">Chargement…</p>`:levelBoard(S.L)}</div>`:""}
+    <div class="dock">
+      ${N?`<button class="btn main" id="nextlvl">${nextLabel(N,S.L)}</button>`:""}
       <button class="btn" id="tocmp">Tous les classements</button></div>
   </div>`;
-  if($("nextlvl"))$("nextlvl").onclick=()=>startLevel(S.L+1);
-  $("tocmp").onclick=()=>openCmp(S.L);
+  if($("nextlvl"))$("nextlvl").onclick=()=>startLevel(N);
+  $("tocmp").onclick=()=>openCmp(S.L,S.L);
 }
-function general(){
+function general(levels){
   const tot={};
-  Object.entries(ALL||{}).forEach(([k,lv])=>Object.values(lv||{}).forEach(r=>{
-    if(!r||typeof r.score!=="number")return;
+  levels.forEach(L=>levelRows(L).forEach(r=>{
     const t=tot[r.name]=tot[r.name]||{name:r.name,score:0,time:0,n:0};
     t.score+=r.score;t.time+=r.time;t.n++;
   }));
   return Object.values(tot);
 }
 function renderCmp(){
-  const played=Array.from({length:NLV},(_,i)=>i+1).filter(L=>levelRows(L).length);
-  const view=S.view||"all";
+  const view=S.view||"all",cat=CT.find(c=>c.id===view),group=view==="all"||cat,scope=cat?lvls(cat):ALLV;
+  const played=scope.filter(L=>levelRows(L).length);
+  const N=S.from?nextOf(S.from):firstNew();
   let body;
   if(!DB.ok())body=`<p class="hint">La base de données n'est pas encore configurée : les classements partagés apparaîtront dès qu'elle le sera.</p>`;
   else if(ALL===null)body=`<p class="hint">${allErr?"Impossible de joindre la base de données. Réessaie dans un instant.":"Chargement…"}</p>`;
-  else if(view==="all"){
-    const g=general().sort((x,y)=>y.score-x.score||y.n-x.n||x.time-y.time);
-    body=g.length?`<h3>Classement général</h3><p class="hint" style="margin:-4px 0 8px">Total des points sur tous les niveaux joués.</p><ol>${g.map((r,i)=>li(r,i,` · ${r.n} niveau${r.n>1?"x":""}`)).join("")}</ol>`:`<p class="hint">Aucun score pour l'instant. Lance un niveau !</p>`;
-  }else body=`<h3>Niveau ${view}</h3>${levelBoard(+view)}`;
+  else if(group){
+    const g=general(scope).sort((x,y)=>y.score-x.score||y.n-x.n||x.time-y.time);
+    body=g.length?`<h3>${cat?esc(cat.name):"Classement général"}</h3><p class="hint" style="margin:-4px 0 8px">Total des points sur tous les niveaux joués${cat?" de cette catégorie":", toutes catégories confondues"}.</p><ol>${g.map((r,i)=>li(r,i,` · ${r.n} niveau${r.n>1?"x":""}`)).join("")}</ol>`:`<p class="hint">Aucun score pour l'instant. Lance un niveau !</p>`;
+  }else body=`<h3>${esc(catOf(+view).name)} · niveau ${num(+view)}</h3>${levelBoard(+view)}`;
   $("cmp").innerHTML=`<div class="panel">
     <h1 style="font-size:clamp(32px,5vw,46px)">Classements</h1>
-    <div class="tabs"><button id="tab-all" class="${view==="all"?"on":""}">Général</button>
-      <select id="tab-lvl" aria-label="Choisir un niveau"><option value="">Par niveau…</option>${Array.from({length:NLV},(_,i)=>i+1).map(L=>`<option value="${L}" ${String(view)===String(L)?"selected":""}>Niveau ${L}${levelRows(L).length?` · ${levelRows(L).length} joueur${levelRows(L).length>1?"s":""}`:""}</option>`).join("")}</select>
+    <div class="tabs"><button data-v="all" class="${view==="all"?"on":""}">Général</button>${CT.map(c=>`<button data-v="${c.id}" class="${view===c.id?"on":""}">${esc(c.name)}</button>`).join("")}
+      <select id="tab-lvl" aria-label="Choisir un niveau"><option value="">Par niveau…</option>${CT.map(c=>`<optgroup label="${esc(c.name)}">${lvls(c).map(L=>`<option value="${L}" ${String(view)===String(L)?"selected":""}>${esc(c.name)} · niveau ${num(L)}${levelRows(L).length?` · ${levelRows(L).length} joueur${levelRows(L).length>1?"s":""}`:""}</option>`).join("")}</optgroup>`).join("")}</select>
       <button id="refresh">Actualiser</button></div>
     <div class="board" style="max-width:none">${body}</div>
-    ${played.length&&view==="all"?`<p class="hint">Niveaux déjà joués : ${played.join(", ")}.</p>`:""}
+    ${played.length&&group?CT.filter(c=>!cat||c===cat).map(c=>{const p=played.filter(L=>catOf(L)===c);return p.length?`<p class="hint">${esc(c.name)}, niveaux déjà joués : ${p.map(num).join(", ")}.</p>`:""}).join(""):""}
     <p class="hint">À score égal, le plus rapide passe devant.</p>
     ${DB.ok()?`<details style="margin-top:18px"${S.imp?" open":""}><summary style="font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:center">Importer d'anciens résultats</summary>
       <p class="hint">Colle les messages « Tour de table · Niveau… » échangés avec l'ancienne version du jeu (un ou plusieurs à la fois). Ils rejoignent les classements ; un score déjà enregistré pour ce prénom et ce niveau n'est pas remplacé.</p>
       <textarea id="paste" style="width:100%;min-height:120px;border:3px solid var(--line);border-radius:14px;padding:12px;background:var(--soft);font-size:16px" placeholder="Tour de table · Niveau 1 · Léa : 7/10 en 1 min 52 s&#10;[TDT:1:7:112:Léa]"></textarea>
       <div class="row" style="justify-content:flex-start;margin-top:10px"><button class="btn main" id="imp-go">Importer</button></div>
       <p class="hint" id="imp-msg">${S.impMsg?esc(S.impMsg):""}</p></details>`:""}
+    <div class="dock">${N?`<button class="btn main" id="cmp-next">${S.from?nextLabel(N,S.from):"Jouer : "+nextLabel(N)}</button>`:""}<button class="btn" id="cmp-home">Tous les niveaux</button></div>
   </div>`;
-  $("tab-all").onclick=()=>{S.view="all";show()};
+  $("cmp").querySelectorAll(".tabs [data-v]").forEach(b=>b.onclick=()=>{S.view=b.dataset.v;show()});
+  if($("cmp-next"))$("cmp-next").onclick=()=>startLevel(N);
+  $("cmp-home").onclick=()=>$("home-btn").click();
   $("tab-lvl").onchange=e=>{if(e.target.value){S.view=e.target.value;show()}};
   $("refresh").onclick=async()=>{ALL=null;show();await loadAll();show()};
   if($("imp-go"))$("imp-go").onclick=async()=>{
@@ -324,7 +355,7 @@ function renderCmp(){
     await loadAll();show();
   };
 }
-async function openCmp(view){S={phase:"cmp",view:view||"all"};show();window.scrollTo(0,0);await loadAll();if(S.phase==="cmp")show()}
+async function openCmp(view,from){S={phase:"cmp",view:view||"all",from:from||null};show();window.scrollTo(0,0);await loadAll();if(S.phase==="cmp")show()}
 $("go-cmp").onclick=()=>openCmp("all");
 $("home-btn").onclick=()=>{if(S.phase!=="play"){S={phase:"home"};show();loadAll().then(()=>{if(S.phase==="home")show()})}};
 $("quit").onclick=()=>{const b=$("quit");if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Sûr ? Ton score ne sera pas gardé";setTimeout(()=>{delete b.dataset.sure;b.textContent="Quitter le niveau"},3000);return}delete b.dataset.sure;b.textContent="Quitter le niveau";S={phase:"home"};show()};

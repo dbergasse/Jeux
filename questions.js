@@ -1,5 +1,14 @@
-// Banque de questions (niveau expert). Chaque thème a 50 questions : la n-ième question de chaque thème va dans le niveau n.
+// Banque de questions du quiz. La n-ième question de chaque thème va dans le niveau n.
 // Format : [question, bonne réponse, faux 1, faux 2, faux 3, anecdote]
+// IMPORTANT : toujours ajouter À LA FIN de chaque thème. Ne jamais supprimer, insérer ni déplacer :
+// les scores enregistrés dans la base sont rattachés au numéro du niveau.
+
+// Catégories affichées sur la page. "from" et "to" sont les niveaux internes (ceux de la base).
+const CATS = [
+{ id:"cg1", name:"Culture générale 1", from:1, to:50 },
+{ id:"cg2", name:"Culture générale 2", from:51, to:60 }
+];
+
 const THEMES = [
 { id:"histoire", name:"Histoire", color:"#e4572e", q:[
 ["En quelle année ont été signés les traités de Westphalie, qui terminent la guerre de Trente Ans ?","1648","1598","1713","1815","Ils fondent l'idée moderne d'États souverains."],
@@ -51,7 +60,17 @@ const THEMES = [
 ["Quels accords de 1938 laissent Hitler annexer les Sudètes ?","Les accords de Munich","Le pacte germano-soviétique","Les accords de Locarno","Les accords de Yalta","Daladier et Chamberlain croyaient ainsi préserver la paix."],
 ["Quel roi est sacré à Reims en 1429 grâce à Jeanne d'Arc ?","Charles VII","Louis XI","Charles VI","Philippe VI","On le surnommait jusque-là « le petit roi de Bourges »."],
 ["En quelle année l'URSS est-elle dissoute ?","1991","1989","1993","1987","Mikhaïl Gorbatchev démissionne le 25 décembre."],
-["Quel explorateur norvégien atteint le premier le pôle Sud, en 1911 ?","Roald Amundsen","Robert Falcon Scott","Ernest Shackleton","Fridtjof Nansen","Scott y arrive cinq semaines plus tard et meurt sur le chemin du retour."]
+["Quel explorateur norvégien atteint le premier le pôle Sud, en 1911 ?","Roald Amundsen","Robert Falcon Scott","Ernest Shackleton","Fridtjof Nansen","Scott y arrive cinq semaines plus tard et meurt sur le chemin du retour."],
+["En quelle année Constantinople tombe-t-elle aux mains des Ottomans ?","1453","1204","1492","1389","En 1204, ce sont les croisés qui l'avaient pillée."],
+["Quel empire d'Afrique de l'Ouest Mansa Moussa dirige-t-il au XIVe siècle ?","L'empire du Mali","L'empire du Ghana","L'empire songhaï","Le royaume du Bénin","Lors de son pèlerinage à La Mecque, il distribue tant d'or que son cours s'effondre au Caire."],
+["Quelle reine règne sur le Royaume-Uni de 1837 à 1901 ?","Victoria","Élisabeth Ire","Anne","Marie II","Son règne de plus de 63 ans n'a été dépassé que par celui d'Élisabeth II."],
+["Quel chef militaire sud-américain a donné son nom à la Bolivie ?","Simón Bolívar","José de San Martín","Bernardo O'Higgins","Francisco de Miranda","On le surnomme « El Libertador »."],
+["Qui mène la « marche du sel » de 1930, en Inde ?","Gandhi","Jawaharlal Nehru","Subhas Chandra Bose","Muhammad Ali Jinnah","Une marche de près de 400 km jusqu'à la mer, pour défier la taxe britannique sur le sel."],
+["Quelle cité mène la coalition qui bat Athènes lors de la guerre du Péloponnèse ?","Sparte","Thèbes","Argos","Delphes","Le conflit dure de 431 à 404 av. J.-C."],
+["Quel clan de shoguns gouverne le Japon de 1603 à 1868 ?","Les Tokugawa","Les Minamoto","Les Ashikaga","Les Fujiwara","Cette longue période de paix est appelée l'époque d'Edo, l'ancien nom de Tokyo."],
+["Quel traité de 1957 crée la Communauté économique européenne ?","Le traité de Rome","Le traité de Maastricht","Le traité de Lisbonne","Le traité d'Amsterdam","Six pays fondateurs : Allemagne de l'Ouest, Belgique, France, Italie, Luxembourg et Pays-Bas."],
+["Quelle maladie provoque la « mort noire », qui ravage l'Europe à partir de 1347 ?","La peste","Le choléra","La variole","Le typhus","Elle a tué au moins un tiers de la population européenne en quelques années."],
+["Quel président américain lance le New Deal dans les années 1930 ?","Franklin D. Roosevelt","Herbert Hoover","Harry Truman","Woodrow Wilson","C'est le seul président des États-Unis à avoir été élu quatre fois."]
 ]},
 { id:"geo", name:"Géographie", color:"#1f8a70", q:[
 ["Quel est le plus petit pays du monde ?","Le Vatican","Monaco","Saint-Marin","Le Liechtenstein","Il fait moins d'un demi-kilomètre carré."],
@@ -103,7 +122,17 @@ const THEMES = [
 ["Quel archipel équatorien a inspiré la théorie de Darwin ?","Les Galápagos","Les Açores","Les Canaries","Les Malouines","Il y a observé des pinsons en 1835."],
 ["Quel est l'État le plus vaste des États-Unis ?","L'Alaska","Le Texas","La Californie","Le Montana","Il est plus de deux fois plus grand que le Texas."],
 ["Quelle est la capitale de l'Argentine ?","Buenos Aires","Montevideo","Córdoba","Santiago","Ses habitants sont surnommés les Porteños."],
-["Quel est le plus long fleuve de France ?","La Loire","La Seine","Le Rhône","La Garonne","Environ 1 000 km, du mont Gerbier-de-Jonc à l'Atlantique."]
+["Quel est le plus long fleuve de France ?","La Loire","La Seine","Le Rhône","La Garonne","Environ 1 000 km, du mont Gerbier-de-Jonc à l'Atlantique."],
+["Quel fleuve traverse Bagdad ?","Le Tigre","L'Euphrate","Le Jourdain","L'Indus","La Mésopotamie est la région « entre les fleuves » Tigre et Euphrate."],
+["Quel pays est devenu le plus peuplé du monde en 2023 ?","L'Inde","La Chine","Les États-Unis","L'Indonésie","Selon l'ONU, elle a alors dépassé la Chine, avec plus de 1,4 milliard d'habitants."],
+["Quel pays est formé de plus de 17 000 îles ?","L'Indonésie","Les Philippines","Le Japon","La Malaisie","Les plus connues sont Java, Sumatra, Bali et Bornéo, partagée avec deux autres pays."],
+["De quel pays Antananarivo est-elle la capitale ?","Madagascar","Le Mozambique","Maurice","Les Comores","Environ 90 % des animaux et des plantes de l'île n'existent nulle part ailleurs."],
+["Quel canal relie l'océan Atlantique à l'océan Pacifique ?","Le canal de Panama","Le canal de Suez","Le canal de Corinthe","Le canal de Kiel","Ouvert en 1914, il évite aux navires de contourner l'Amérique du Sud."],
+["Dans quel pays se trouve la plus haute cascade du monde, le Salto Ángel ?","Le Venezuela","Le Brésil","La Zambie","L'Argentine","Elle mesure 979 m, soit environ trois fois la tour Eiffel."],
+["Quelle capitale est bâtie sur quatorze îles ?","Stockholm","Copenhague","Helsinki","Amsterdam","Elles sont reliées entre elles par plus de cinquante ponts."],
+["Quelle est la plus longue chaîne de montagnes terrestre du monde ?","La cordillère des Andes","L'Himalaya","Les montagnes Rocheuses","Le Grand Caucase","Elle s'étire sur environ 7 000 km et traverse sept pays."],
+["Quelle mer d'Asie centrale s'est presque entièrement asséchée depuis les années 1960 ?","La mer d'Aral","La mer Caspienne","La mer d'Azov","La mer de Marmara","Ses deux grands affluents ont été détournés pour irriguer des champs de coton."],
+["Quelle est la capitale du Kenya ?","Nairobi","Kampala","Mombasa","Dar es Salaam","Un parc national où vivent des lions commence aux portes de la ville."]
 ]},
 { id:"sciences", name:"Sciences", color:"#3a6ea5", q:[
 ["Quelle est la vitesse de la lumière dans le vide, environ ?","300 000 km/s","30 000 km/s","3 000 000 km/s","340 m/s","340 m/s, c'est la vitesse du son dans l'air."],
@@ -155,7 +184,17 @@ const THEMES = [
 ["Quelle est la formule chimique du sel de table ?","NaCl","KCl","NaOH","CaCO3","C'est le chlorure de sodium."],
 ["Quelle cellule sanguine transporte l'oxygène ?","Le globule rouge","Le globule blanc","La plaquette","Le lymphocyte","Il le fixe grâce à l'hémoglobine."],
 ["Quel est le zéro absolu en degrés Celsius ?","−273,15 °C","−100 °C","−459,67 °C","−200 °C","−459,67, c'est sa valeur en degrés Fahrenheit."],
-["Quelle particule de l'atome porte une charge négative ?","L'électron","Le proton","Le neutron","Le noyau","Elle a été découverte par J. J. Thomson en 1897."]
+["Quelle particule de l'atome porte une charge négative ?","L'électron","Le proton","Le neutron","Le noyau","Elle a été découverte par J. J. Thomson en 1897."],
+["Quel pigment donne leur couleur verte aux feuilles ?","La chlorophylle","Le carotène","La mélanine","L'anthocyane","En automne, elle se dégrade et laisse apparaître les jaunes et les orangés."],
+["Quels organes filtrent le sang et produisent l'urine ?","Les reins","Le foie et la rate","Les poumons","Les surrénales","Ils filtrent environ 180 litres par jour, presque entièrement réabsorbés."],
+["Qui est considérée comme l'autrice du premier programme informatique, au XIXe siècle ?","Ada Lovelace","Sophie Germain","Emmy Noether","Grace Hopper","Il était destiné à la machine analytique de Charles Babbage, jamais achevée."],
+["Quelle est la plus grande planète du système solaire ?","Jupiter","Saturne","Neptune","Uranus","Sa Grande Tache rouge est une tempête plus large que la Terre."],
+["Combien de côtés a un dodécagone ?","12","10","20","11","Un polygone à 20 côtés est un icosagone."],
+["Qui a proposé la théorie de la dérive des continents, en 1912 ?","Alfred Wegener","Charles Lyell","Alexander von Humboldt","James Hutton","Elle n'a vraiment été acceptée que dans les années 1960, avec la tectonique des plaques."],
+["Quel est le plus petit os du corps humain ?","L'étrier","Le marteau","L'enclume","Le coccyx","Il mesure environ 3 mm et se trouve dans l'oreille moyenne."],
+["Quel gaz forme les bulles des boissons gazeuses ?","Le dioxyde de carbone","L'azote","L'oxygène","L'hydrogène","Sous pression, il se dissout dans le liquide ; à l'ouverture, il s'échappe."],
+["Qui met au point un vaccin contre la rage, testé sur l'homme en 1885 ?","Louis Pasteur","Robert Koch","Edward Jenner","Jonas Salk","Le premier vacciné est Joseph Meister, un garçon de 9 ans mordu par un chien."],
+["Comment s'appelait le premier satellite artificiel, lancé en 1957 ?","Spoutnik 1","Explorer 1","Vostok 1","Luna 1","Cette sphère soviétique de 58 cm n'émettait que des « bip-bip »."]
 ]},
 { id:"nature", name:"Nature et animaux", color:"#6a994e", q:[
 ["Lequel de ces animaux a le sang bleu ?","La pieuvre","Le requin","La grenouille","Le lézard","Son sang contient de l'hémocyanine, à base de cuivre."],
@@ -207,7 +246,17 @@ const THEMES = [
 ["Quel serpent a le venin le plus toxique du monde ?","Le taïpan du désert","Le cobra royal","Le mamba noir","La vipère aspic","Ce serpent australien est pourtant timide et rarement au contact de l'homme."],
 ["Quel oiseau pond les plus gros œufs ?","L'autruche","L'émeu","Le casoar","Le manchot empereur","Un œuf d'autruche pèse environ 1,5 kg."],
 ["Que stocke le dromadaire dans sa bosse ?","De la graisse","De l'eau","Du sang","De l'air","Elle lui sert de réserve d'énergie quand la nourriture manque."],
-["Quel arbre donne le sirop d'érable ?","L'érable à sucre","Le bouleau","Le hêtre","Le frêne","Il faut environ 40 litres de sève pour un litre de sirop."]
+["Quel arbre donne le sirop d'érable ?","L'érable à sucre","Le bouleau","Le hêtre","Le frêne","Il faut environ 40 litres de sève pour un litre de sirop."],
+["Quelle fleur a déclenché une folie spéculative aux Pays-Bas au XVIIe siècle ?","La tulipe","La jacinthe","L'orchidée","La rose","En 1637, certains bulbes valaient le prix d'une maison, avant l'effondrement des cours."],
+["Comment les dauphins repèrent-ils leurs proies dans une eau trouble ?","Par écholocation","Par l'odorat","Par vision infrarouge","Par des moustaches sensibles","Ils émettent des clics et analysent l'écho qui leur revient."],
+["Sous quel autre nom le puma est-il connu ?","Le cougar","L'ocelot","Le jaguar","Le guépard","Il vit du Canada jusqu'au sud du Chili."],
+["À quel groupe d'animaux appartiennent les araignées et les scorpions ?","Les arachnides","Les insectes","Les crustacés","Les myriapodes","Ils ont huit pattes, contre six pour les insectes."],
+["Quel pays abrite le plus grand récif corallien du monde ?","L'Australie","L'Indonésie","Le Belize","Les Philippines","La Grande Barrière s'étend sur plus de 2 300 km."],
+["Quel rongeur construit des barrages sur les rivières ?","Le castor","La loutre","Le ragondin","Le rat musqué","Le plus long barrage connu, au Canada, mesure près de 800 m."],
+["De quel insecte tire-t-on le colorant rouge appelé carmin ?","La cochenille","La coccinelle","Le criquet","La fourmi rouge","On le retrouve dans des aliments et des cosmétiques sous le code E120."],
+["Comment s'appelle le petit de l'oie ?","L'oison","Le caneton","L'oisillon","Le cygneau","Le caneton est le petit du canard, le cygneau celui du cygne."],
+["Quel est le plus petit oiseau du monde ?","Le colibri d'Elena","Le roitelet huppé","Le troglodyte mignon","La mésange bleue","Il vit à Cuba, mesure environ 5 cm et pèse à peine 2 g."],
+["Quel arbre des savanes africaines stocke de l'eau dans son énorme tronc ?","Le baobab","L'acacia","Le teck","Le fromager","Son tronc peut contenir des dizaines de milliers de litres d'eau."]
 ]},
 { id:"arts", name:"Arts et lettres", color:"#9c4f96", q:[
 ["Qui a écrit « À la recherche du temps perdu » ?","Marcel Proust","Gustave Flaubert","André Gide","Louis-Ferdinand Céline","On y trouve le célèbre épisode de la madeleine."],
@@ -259,7 +308,17 @@ const THEMES = [
 ["Quelle romancière a créé le détective Hercule Poirot ?","Agatha Christie","Dorothy L. Sayers","Mary Higgins Clark","P. D. James","Poirot est belge, comme Georges Simenon."],
 ["Qui a écrit « Candide » ?","Voltaire","Jean-Jacques Rousseau","Denis Diderot","Montesquieu","Le conte se termine par « il faut cultiver notre jardin »."],
 ["Quel artiste a peint les « Campbell's Soup Cans » ?","Andy Warhol","Roy Lichtenstein","Jasper Johns","Keith Haring","C'est une œuvre phare du pop art, en 1962."],
-["Qui a écrit « Les Misérables » ?","Victor Hugo","Émile Zola","Alexandre Dumas","Eugène Sue","Jean Valjean y est poursuivi par l'inspecteur Javert."]
+["Qui a écrit « Les Misérables » ?","Victor Hugo","Émile Zola","Alexandre Dumas","Eugène Sue","Jean Valjean y est poursuivi par l'inspecteur Javert."],
+["Quel recueil a pour narratrice Shéhérazade ?","Les Mille et Une Nuits","Le Décaméron","Les Contes de Canterbury","Le Livre des rois","Elle raconte des histoires chaque nuit pour retarder son exécution."],
+["Qui a écrit « Le Vieil Homme et la Mer » ?","Ernest Hemingway","John Steinbeck","Herman Melville","William Faulkner","Un pêcheur cubain y lutte contre un gigantesque marlin."],
+["Quel architecte a conçu la Sagrada Família, à Barcelone ?","Antoni Gaudí","Santiago Calatrava","Ricardo Bofill","Josep Lluís Sert","Il y a travaillé 43 ans et il est enterré dans la crypte."],
+["Quelle romancière anglaise a écrit « Orgueil et Préjugés » ?","Jane Austen","Charlotte Brontë","Virginia Woolf","George Eliot","Paru en 1813, le roman était signé « par l'auteur de Raison et Sentiments »."],
+["Quelle romancière nigériane a écrit « Americanah » ?","Chimamanda Ngozi Adichie","Buchi Emecheta","Mariama Bâ","Maryse Condé","Son discours « Nous sommes tous des féministes » a aussi fait le tour du monde."],
+["Quelle artiste mexicaine est célèbre pour ses nombreux autoportraits ?","Frida Kahlo","Georgia O'Keeffe","Tamara de Lempicka","Leonora Carrington","Environ un tiers de ses tableaux la représentent."],
+["Quel écrivain colombien a écrit « Cent ans de solitude » ?","Gabriel García Márquez","Mario Vargas Llosa","Pablo Neruda","Julio Cortázar","Il a reçu le prix Nobel de littérature en 1982."],
+["Qui a écrit « Le Deuxième Sexe », en 1949 ?","Simone de Beauvoir","Marguerite Duras","Simone Weil","Colette","On y lit la phrase « On ne naît pas femme : on le devient »."],
+["Quel artiste japonais a réalisé « La Grande Vague de Kanagawa » ?","Hokusai","Hiroshige","Utamaro","Murakami","On aperçoit le mont Fuji, minuscule, au creux de la vague."],
+["À quel poète attribue-t-on « L'Iliade » et « L'Odyssée » ?","Homère","Hésiode","Sophocle","Virgile","Virgile, lui, a écrit « L'Énéide », en latin."]
 ]},
 { id:"musique", name:"Musique", color:"#d1495b", q:[
 ["Combien de symphonies Beethoven a-t-il achevées ?","9","5","12","41","41, c'est le nombre de symphonies de Mozart."],
@@ -311,7 +370,17 @@ const THEMES = [
 ["Qui a composé la musique de « Star Wars » ?","John Williams","Hans Zimmer","Ennio Morricone","Howard Shore","Il a aussi signé celles des « Dents de la mer » et d'« Indiana Jones »."],
 ["Quel long instrument en bois est le symbole de la musique alpestre suisse ?","Le cor des Alpes","Le schwyzerörgeli","Le hackbrett","La cornemuse","Il est taillé dans l'épicéa et peut dépasser 3,5 m."],
 ["Qui a composé « Les Noces de Figaro » ?","Wolfgang Amadeus Mozart","Gioachino Rossini","Giuseppe Verdi","Christoph Willibald Gluck","Rossini a composé « Le Barbier de Séville », dont l'histoire précède."],
-["Quel groupe a sorti l'album « Abbey Road » en 1969 ?","The Beatles","The Rolling Stones","The Kinks","Pink Floyd","Sa pochette montre les quatre membres sur un passage piéton."]
+["Quel groupe a sorti l'album « Abbey Road » en 1969 ?","The Beatles","The Rolling Stones","The Kinks","Pink Floyd","Sa pochette montre les quatre membres sur un passage piéton."],
+["Quel groupe a sorti l'album « Back in Black » en 1980 ?","AC/DC","Iron Maiden","Kiss","Aerosmith","La pochette entièrement noire rend hommage à leur chanteur Bon Scott, mort quelques mois plus tôt."],
+["Qui a composé « Le Messie », avec son célèbre « Hallelujah » ?","Georg Friedrich Haendel","Jean-Sébastien Bach","Joseph Haydn","Henry Purcell","L'oratorio a été créé à Dublin en 1742."],
+["Quelle chanteuse a sorti les albums « Fearless », « Red » et « 1989 » ?","Taylor Swift","Katy Perry","Lady Gaga","Kelly Clarkson","1989 est son année de naissance."],
+["De quel pays vient le groupe BTS ?","La Corée du Sud","Le Japon","La Chine","La Thaïlande","C'est le premier groupe de K-pop classé numéro 1 des albums aux États-Unis, en 2018."],
+["Quel maître indien du sitar a inspiré George Harrison, des Beatles ?","Ravi Shankar","Zakir Hussain","A. R. Rahman","Ali Akbar Khan","La chanteuse Norah Jones est l'une de ses filles."],
+["Qui chante « I Will Always Love You » dans le film « Bodyguard » ?","Whitney Houston","Mariah Carey","Dolly Parton","Tina Turner","La chanson a été écrite et d'abord interprétée par Dolly Parton."],
+["Dans quel pays le reggae est-il né ?","La Jamaïque","Cuba","La Barbade","Trinité-et-Tobago","Il est inscrit au patrimoine immatériel de l'UNESCO depuis 2018."],
+["Quel compositeur italien a écrit l'opéra « La Traviata » ?","Giuseppe Verdi","Giacomo Puccini","Gioachino Rossini","Gaetano Donizetti","Il s'inspire de « La Dame aux camélias », d'Alexandre Dumas fils."],
+["Quel genre musical dansé est né sur les rives du Río de la Plata à la fin du XIXe siècle ?","Le tango","La samba","La bossa-nova","La cumbia","Il est né dans les faubourgs de Buenos Aires et de Montevideo."],
+["Quelle chanteuse du Cap-Vert était surnommée « la diva aux pieds nus » ?","Cesária Évora","Miriam Makeba","Amália Rodrigues","Angélique Kidjo","Elle a fait connaître la morna, genre mélancolique de son archipel."]
 ]},
 { id:"cinema", name:"Cinéma et séries", color:"#ef8a17", q:[
 ["Quel film a reçu le tout premier Oscar du meilleur film, en 1929 ?","Les Ailes (Wings)","Le Chanteur de jazz","Metropolis","Autant en emporte le vent","C'était un film muet sur des pilotes de la Première Guerre mondiale."],
@@ -363,7 +432,17 @@ const THEMES = [
 ["Dans « L'Empire contre-attaque », qui révèle à Luke qu'il est son père ?","Dark Vador","Obi-Wan Kenobi","L'empereur Palpatine","Yoda","La réplique exacte est « Non, je suis ton père »."],
 ["Quel film de Ridley Scott (1982) montre un Los Angeles futuriste peuplé de réplicants ?","Blade Runner","Alien","Total Recall","Brazil","Il adapte un roman de Philip K. Dick."],
 ["Quelle série suit un professeur de chimie devenu fabricant de drogue ?","Breaking Bad","Ozark","Narcos","The Wire","Bryan Cranston y incarne Walter White."],
-["Qui a réalisé « Les Visiteurs » (1993) ?","Jean-Marie Poiré","Gérard Oury","Francis Veber","Claude Zidi","Avec Christian Clavier et Jean Reno."]
+["Qui a réalisé « Les Visiteurs » (1993) ?","Jean-Marie Poiré","Gérard Oury","Francis Veber","Claude Zidi","Avec Christian Clavier et Jean Reno."],
+["Quel film d'animation contient la chanson « Hakuna Matata » ?","Le Roi lion","Tarzan","Madagascar","Le Livre de la jungle","L'expression signifie « il n'y a pas de problème » en swahili."],
+["Dans quelle ville vit la famille Simpson ?","Springfield","Quahog","South Park","Riverdale","Son créateur a choisi ce nom parce qu'il est très répandu aux États-Unis."],
+["Quel cinéaste espagnol a réalisé « Tout sur ma mère » et « Volver » ?","Pedro Almodóvar","Alejandro Amenábar","Carlos Saura","Luis Buñuel","« Tout sur ma mère » a reçu l'Oscar du meilleur film étranger en 2000."],
+["De quel pays l'industrie du cinéma est-elle surnommée « Nollywood » ?","Le Nigeria","L'Inde","Le Pakistan","L'Afrique du Sud","Elle produit plusieurs milliers de films par an ; Bollywood, elle, est indienne."],
+["Quel acteur a incarné Indiana Jones de 1981 à 2023 ?","Harrison Ford","Kurt Russell","Mel Gibson","Tom Selleck","Tom Selleck avait été choisi, mais il était retenu par la série « Magnum »."],
+["Dans quel film de 1940 Charlie Chaplin parodie-t-il Hitler ?","Le Dictateur","Les Temps modernes","La Ruée vers l'or","Monsieur Verdoux","C'est son premier film entièrement parlant."],
+["Quel cinéaste japonais a réalisé « Les Sept Samouraïs » ?","Akira Kurosawa","Yasujirō Ozu","Kenji Mizoguchi","Takeshi Kitano","Le film a inspiré le western « Les Sept Mercenaires »."],
+["Quelle est la première femme à recevoir l'Oscar de la meilleure réalisation ?","Kathryn Bigelow","Jane Campion","Sofia Coppola","Chloé Zhao","En 2010, pour « Démineurs »."],
+["Qui a réalisé « Avatar » (2009) ?","James Cameron","Ridley Scott","George Lucas","Michael Bay","Il est aussi le réalisateur de « Titanic »."],
+["Dans quelle série sud-coréenne des joueurs endettés risquent-ils leur vie à des jeux d'enfants ?","Squid Game","Kingdom","Hellbound","All of Us Are Dead","Son créateur a mis plus de dix ans à la faire produire."]
 ]},
 { id:"sport", name:"Sport", color:"#2a9d8f", q:[
 ["En quelle année ont eu lieu les premiers Jeux olympiques modernes ?","1896","1900","1924","1872","À Athènes, à l'initiative de Pierre de Coubertin."],
@@ -415,7 +494,17 @@ const THEMES = [
 ["Quel est le plus ancien des tournois du Grand Chelem de tennis ?","Wimbledon","L'US Open","Roland-Garros","L'Open d'Australie","Sa première édition date de 1877."],
 ["Quelle distance totale compte environ le Tour de France ?","Environ 3 500 km","Environ 1 500 km","Environ 6 000 km","Environ 10 000 km","Répartis en 21 étapes sur trois semaines."],
 ["Quel est le surnom de l'équipe de Suisse de football ?","La Nati","Les Bleus","La Squadra Azzurra","Les Diables rouges","Les Diables rouges, c'est la Belgique."],
-["Quel sport se joue avec un volant ?","Le badminton","Le squash","Le padel","Le tennis de table","Lors d'un smash, le volant peut dépasser 400 km/h."]
+["Quel sport se joue avec un volant ?","Le badminton","Le squash","Le padel","Le tennis de table","Lors d'un smash, le volant peut dépasser 400 km/h."],
+["Dans quel sport un lanceur vise-t-il un guichet défendu par un batteur ?","Le cricket","Le baseball","Le polo","Le croquet","Un match international, appelé test-match, peut durer cinq jours."],
+["Quel pays a gagné le plus de Coupes du monde de football masculines ?","Le Brésil","L'Allemagne","L'Italie","L'Argentine","Cinq titres : 1958, 1962, 1970, 1994 et 2002."],
+["Quel pays a gagné la Coupe du monde féminine de football 2023 ?","L'Espagne","L'Angleterre","Les États-Unis","La Suède","1-0 contre l'Angleterre en finale, à Sydney."],
+["Quel pilote brésilien, triple champion du monde de F1, meurt à Imola en 1994 ?","Ayrton Senna","Nelson Piquet","Emerson Fittipaldi","Rubens Barrichello","Il détient toujours le record de victoires au Grand Prix de Monaco : six."],
+["Combien de joueurs une équipe de baseball aligne-t-elle en défense ?","9","11","8","10","Un match se joue aussi, normalement, en neuf manches."],
+["Combien d'épreuves compte l'heptathlon féminin ?","7","5","8","10","Les hommes disputent le décathlon, qui en compte dix."],
+["Combien d'anneaux compte le symbole olympique ?","5","4","6","7","Ils représentent l'union des cinq continents."],
+["Quelle gymnaste obtient le premier 10 parfait des JO, en 1976 ?","Nadia Comăneci","Olga Korbut","Larissa Latynina","Mary Lou Retton","Le tableau d'affichage, prévu pour trois chiffres, a indiqué 1.00."],
+["Quelle danse les All Blacks exécutent-ils avant leurs matchs ?","Le haka","Le siva tau","Le hula","Le kapa","Le siva tau est la danse guerrière de l'équipe des Samoa."],
+["Quel art martial coréen est au programme officiel des JO depuis 2000 ?","Le taekwondo","Le hapkido","Le karaté","L'aïkido","Son nom évoque « la voie du pied et du poing »."]
 ]},
 { id:"cuisine", name:"Cuisine", color:"#bc6c25", q:[
 ["Comment appelle-t-on le « cinquième goût », découvert au Japon ?","L'umami","Le wasabi","Le miso","Le dashi","On le trouve dans le parmesan, la tomate ou la sauce soja."],
@@ -467,7 +556,17 @@ const THEMES = [
 ["Quel nom porte la glace artisanale italienne ?","Le gelato","Le granité","Le semifreddo","La panna cotta","Elle contient moins d'air que les glaces industrielles."],
 ["Quel ingrédient rend noir le risotto al nero ?","L'encre de seiche","La truffe","Le charbon végétal","Le riz noir","C'est une spécialité vénitienne."],
 ["Quelle pâtisserie en forme de roue est garnie de crème pralinée ?","Le paris-brest","Le saint-honoré","L'opéra","Le mille-feuille","Elle célèbre la course cycliste Paris-Brest-Paris, créée en 1891."],
-["Quel est l'ingrédient principal du taboulé libanais ?","Le persil","La semoule","La menthe","La tomate","La version libanaise contient surtout du persil et peu de boulgour."]
+["Quel est l'ingrédient principal du taboulé libanais ?","Le persil","La semoule","La menthe","La tomate","La version libanaise contient surtout du persil et peu de boulgour."],
+["De quoi le tofu est-il fait ?","De soja","De riz","De pois chiches","De lait de coco","On fait cailler du lait de soja, un peu comme pour un fromage."],
+["Avec quelle graine fabrique-t-on le tahini ?","Le sésame","Le tournesol","Le pavot","Le lin","Cette pâte entre aussi dans le halva, une confiserie orientale."],
+["Qu'est-ce que le ceviche ?","Du poisson cru mariné au citron","Une brochette de bœuf grillée","Une galette de maïs farcie","Un ragoût de haricots noirs","C'est un plat national du Pérou."],
+["Quelle soupe de nouilles est le plat emblématique du Vietnam ?","Le phở","Le ramen","Le tom yam","Le laksa","On la mange volontiers au petit-déjeuner."],
+["Avec quelle céréale fabrique-t-on le plus souvent la semoule de couscous ?","Le blé dur","L'avoine","Le seigle","Le riz","La tradition du couscous au Maghreb est inscrite à l'UNESCO depuis 2020."],
+["Quelle sauce italienne mêle basilic, pignons, ail, huile d'olive et fromage ?","Le pesto","L'arrabbiata","La puttanesca","La carbonara","Elle vient de Gênes, et son nom évoque le fait de piler."],
+["Quel plat hongrois est un ragoût de bœuf relevé au paprika ?","Le goulasch","Le stroganoff","La moussaka","Le pierogi","Son nom vient des bouviers de la plaine hongroise."],
+["De quel pays la feta est-elle une appellation protégée ?","La Grèce","La Bulgarie","La Turquie","Chypre","Elle est faite de lait de brebis, parfois mêlé d'un peu de lait de chèvre."],
+["Quelle boisson obtient-on en faisant fermenter du miel et de l'eau ?","L'hydromel","Le cidre","Le saké","Le kvas","C'est l'une des plus anciennes boissons alcoolisées connues."],
+["Quel pain indien est traditionnellement cuit dans un four tandoor ?","Le naan","L'injera","La tortilla","La pita","L'injera est une grande galette éthiopienne au teff."]
 ]},
 { id:"langue", name:"Langue française", color:"#5b3df5", q:[
 ["Que signifie « pusillanime » ?","Qui manque de courage","Très généreux","Très petit","Qui aime les animaux","Le contraire est « magnanime »."],
@@ -519,6 +618,16 @@ const THEMES = [
 ["Que désigne un « néologisme » ?","Un mot nouveau","Un mot ancien","Une faute d'orthographe","Un mot étranger","« Courriel », né au Québec, en est un exemple."],
 ["Que signifie « sibyllin » ?","Obscur, énigmatique","Murmuré","Joyeux","Très aigu","Les sibylles rendaient des oracles obscurs."],
 ["Comment écrit-on 90 en lettres ?","Quatre-vingt-dix","Quatre-vingts-dix","Quatres-vingt-dix","Quatre-vingt-dixs","« Vingt » ne prend pas de s quand il est suivi d'un autre nombre."],
-["Que signifie « pérenne » ?","Qui dure longtemps","Qui se répète chaque année","Qui est fragile","Qui est provisoire","Une plante pérenne vit plusieurs années."]
+["Que signifie « pérenne » ?","Qui dure longtemps","Qui se répète chaque année","Qui est fragile","Qui est provisoire","Une plante pérenne vit plusieurs années."],
+["Que signifie « acrimonie » ?","De l'aigreur, de l'hostilité","Une grande tristesse","Un excès de prudence","Une forte amitié","Du latin acer, « piquant, aigre »."],
+["Que signifie « ostensible » ?","Que l'on montre volontairement","Que l'on cache soigneusement","Qui se casse facilement","Qui peut être interprété de deux façons","Du latin ostendere, « montrer »."],
+["Quel est le pluriel de « festival » ?","Festivals","Festivaux","Festivales","Festivauls","Comme bal, carnaval, chacal, récital ou régal, il prend simplement un s."],
+["Quelle figure de style rapproche deux choses sans mot de comparaison ?","La métaphore","La métonymie","L'allitération","L'ellipse","« Tes yeux sont des étoiles » en est une ; avec « comme », c'est une comparaison."],
+["Lequel de ces mots vient de l'arabe ?","Algèbre","Téléphone","Dimanche","Fenêtre","Comme alcool, algorithme, sucre ou zéro."],
+["Que signifie « ubiquité » ?","Le fait d'être partout à la fois","Le fait de tout savoir","Le fait de tout pouvoir","Le fait d'être unique","Tout savoir, c'est l'omniscience ; tout pouvoir, l'omnipotence."],
+["Quelle phrase est correcte ?","Si j'avais su, je serais venu","Si j'aurais su, je serais venu","Si j'avais su, je serai venu","Si j'aurais su, j'aurais venu","Les « si » n'aiment pas les « -rais » !"],
+["Comment appelle-t-on un mot formé d'initiales et prononcé comme un mot, tel « ovni » ?","Un acronyme","Une anagramme","Un palindrome","Un patronyme","Quand on épelle les lettres, comme dans SNCF, on parle simplement de sigle."],
+["Que veut dire « avoir voix au chapitre » ?","Avoir le droit de donner son avis","Savoir bien chanter","Parler sans arrêt","Connaître un livre par cœur","Le chapitre était l'assemblée des moines ou des chanoines."],
+["Que signifie « mansuétude » ?","Une disposition à l'indulgence","Une habitude ancienne","Une solitude choisie","Une avarice extrême","Du latin mansuetus, « apprivoisé »."]
 ]}
 ];
